@@ -1,46 +1,61 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import { Platform } from 'react-native';
+
+import type { ItemType } from '@/types/deadline';
 
 export const Colors = {
   light: {
-    text: '#111827',
-    background: '#F8FAFC',
+    text: '#141413',
+    background: '#F7F5F0',
     backgroundElement: '#FFFFFF',
-    backgroundSelected: '#E2E8F0',
-    textSecondary: '#64748B',
-    border: '#E2E8F0',
-    primary: '#2563EB',
+    backgroundSubtle: '#EFECE6',
+    backgroundSelected: '#E6E2D8',
+    textSecondary: '#6B6A65',
+    border: '#E5E1D8',
+    primary: '#4F46E5',
+    primarySoft: '#EEF2FF',
     primaryText: '#FFFFFF',
-    danger: '#DC2626',
-    dangerBg: '#FEF2F2',
-    dangerBorder: '#FECACA',
+    danger: '#E11D48',
+    dangerBg: '#FFF1F2',
+    dangerBorder: '#FECDD3',
     warning: '#D97706',
     warningBg: '#FFFBEB',
     warningBorder: '#FDE68A',
-    success: '#16A34A',
-    successBg: '#F0FDF4',
+    success: '#059669',
+    successBg: '#ECFDF5',
+    successBorder: '#A7F3D0',
+    typeColors: {
+      assignment: { accent: '#4F46E5', bg: '#EEF2FF', text: '#4338CA' },
+      presentation: { accent: '#EA580C', bg: '#FFF7ED', text: '#C2410C' },
+      exam: { accent: '#E11D48', bg: '#FFF1F2', text: '#BE123C' },
+      other: { accent: '#0D9488', bg: '#F0FDFA', text: '#0F766E' },
+    } satisfies Record<ItemType, { accent: string; bg: string; text: string }>,
   },
   dark: {
-    text: '#F8FAFC',
-    background: '#0B0F17',
-    backgroundElement: '#151B26',
-    backgroundSelected: '#1E293B',
-    textSecondary: '#94A3B8',
-    border: '#1E293B',
-    primary: '#3B82F6',
+    text: '#F5F4F0',
+    background: '#0D0E12',
+    backgroundElement: '#161820',
+    backgroundSubtle: '#1E212B',
+    backgroundSelected: '#262A36',
+    textSecondary: '#9CA3AF',
+    border: '#252834',
+    primary: '#6366F1',
+    primarySoft: '#1E1B4B',
     primaryText: '#FFFFFF',
-    danger: '#F87171',
-    dangerBg: '#2A1215',
-    dangerBorder: '#7F1D1D',
+    danger: '#FB7185',
+    dangerBg: '#2B1219',
+    dangerBorder: '#881337',
     warning: '#FBBF24',
-    warningBg: '#271E0B',
+    warningBg: '#291E0B',
     warningBorder: '#78350F',
-    success: '#4ADE80',
-    successBg: '#0D2618',
+    success: '#34D399',
+    successBg: '#0B291F',
+    successBorder: '#065F46',
+    typeColors: {
+      assignment: { accent: '#818CF8', bg: '#1E1B4B', text: '#A5B4FC' },
+      presentation: { accent: '#FB923C', bg: '#2C1608', text: '#FDBA74' },
+      exam: { accent: '#FB7185', bg: '#2B1219', text: '#FDA4AF' },
+      other: { accent: '#2DD4BF', bg: '#0B2926', text: '#5EEAD4' },
+    } satisfies Record<ItemType, { accent: string; bg: string; text: string }>,
   },
 } as const;
 
@@ -48,13 +63,9 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {

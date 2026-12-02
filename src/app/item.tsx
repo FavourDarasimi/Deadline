@@ -13,6 +13,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated, {
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useDeadlines } from '@/context/DeadlinesContext';
@@ -29,11 +35,31 @@ import { getDefaultDueDate, getDoneStatusLabel } from '@/utils/reminders';
 const ITEM_TYPES: ItemType[] = ['assignment', 'presentation', 'exam', 'other'];
 const FREQUENCIES: ReminderFrequency[] = ['daily', 'every2days', 'dayBefore'];
 
+const TYPE_ICONS: Record<ItemType, keyof typeof MaterialIcons.glyphMap> = {
+  assignment: 'assignment',
+  presentation: 'co-present',
+  exam: 'school',
+  other: 'bookmark',
+};
+
+const FREQUENCY_HINTS: Record<ReminderFrequency, string> = {
+  daily: 'Every day at your reminder time until due',
+  every2days: 'Every 2nd day counted back from the due date',
+  dayBefore: 'Single reminder 24 hours before due time',
+};
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { items, addItem, updateItem, deleteItem } = useDeadlines();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
+  const saveScale = useSharedValue(1);
+
+  const saveAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: saveScale.value }],
+  }));
 
   const existingItem = useMemo(
     () => (id ? items.find((item) => item.id === id) : undefined),
@@ -160,71 +186,89 @@ export default function ItemScreen() {
         style={[styles.container, { backgroundColor: colors.background }]}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: 32 + insets.bottom },
+          { paddingBottom: 36 + insets.bottom },
         ]}
         keyboardShouldPersistTaps="handled">
-        <View style={styles.field}>
-          <Text style={[styles.label, { color: colors.textSecondary }]}>Title</Text>
-          <TextInput
-            value={title}
-            onChangeText={setTitle}
-            placeholder="e.g. Lab Report 3"
-            placeholderTextColor={colors.textSecondary}
-            style={[
-              styles.input,
-              {
-                backgroundColor: colors.backgroundElement,
-                borderColor: colors.border,
-                color: colors.text,
-              },
-            ]}
-            autoFocus={!isEditing}
-            returnKeyType="next"
-          />
-        </View>
+        <Animated.View
+          entering={FadeInDown.delay(30).springify().damping(18)}
+          style={[
+            styles.surfaceCard,
+            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+          ]}>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Title</Text>
+            <TextInput
+              value={title}
+              onChangeText={setTitle}
+              placeholder="e.g. Lab Report 3"
+              placeholderTextColor={colors.textSecondary}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: colors.border,
+                  color: colors.text,
+                },
+              ]}
+              autoFocus={!isEditing}
+              returnKeyType="next"
+            />
+          </View>
 
-        <View style={styles.field}>
-          <Text style={[styles.label, { color: colors.textSecondary }]}>Course code</Text>
-          <TextInput
-            value={courseCode}
-            onChangeText={(text) => setCourseCode(text.toUpperCase())}
-            placeholder="e.g. CSC 301"
-            placeholderTextColor={colors.textSecondary}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            style={[
-              styles.input,
-              {
-                backgroundColor: colors.backgroundElement,
-                borderColor: colors.border,
-                color: colors.text,
-              },
-            ]}
-          />
-        </View>
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>
+              Course code
+            </Text>
+            <TextInput
+              value={courseCode}
+              onChangeText={(text) => setCourseCode(text.toUpperCase())}
+              placeholder="e.g. CSC 301"
+              placeholderTextColor={colors.textSecondary}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: colors.border,
+                  color: colors.text,
+                },
+              ]}
+            />
+          </View>
+        </Animated.View>
 
-        <View style={styles.field}>
-          <Text style={[styles.label, { color: colors.textSecondary }]}>Type</Text>
-          <View style={styles.chipRow}>
+        <Animated.View
+          entering={FadeInDown.delay(80).springify().damping(18)}
+          style={[
+            styles.surfaceCard,
+            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+          ]}>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>Category</Text>
+          <View style={styles.chipGrid}>
             {ITEM_TYPES.map((t) => {
               const selected = type === t;
+              const palette = colors.typeColors[t];
               return (
                 <Pressable
                   key={t}
                   onPress={() => setType(t)}
                   style={[
-                    styles.chip,
+                    styles.typeChip,
                     {
-                      backgroundColor: selected
-                        ? colors.primary
-                        : colors.backgroundElement,
-                      borderColor: selected ? colors.primary : colors.border,
+                      backgroundColor: selected ? palette.bg : colors.background,
+                      borderColor: selected ? palette.accent : colors.border,
                     },
                   ]}>
+                  <MaterialIcons
+                    name={TYPE_ICONS[t]}
+                    size={18}
+                    color={selected ? palette.accent : colors.textSecondary}
+                  />
                   <Text
                     style={[
                       styles.chipText,
-                      { color: selected ? colors.primaryText : colors.text },
+                      { color: selected ? palette.text : colors.text },
                     ]}>
                     {ITEM_TYPE_LABELS[t]}
                   </Text>
@@ -232,20 +276,26 @@ export default function ItemScreen() {
               );
             })}
           </View>
-        </View>
+        </Animated.View>
 
-        <View style={styles.field}>
+        <Animated.View
+          entering={FadeInDown.delay(130).springify().damping(18)}
+          style={[
+            styles.surfaceCard,
+            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+          ]}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>
             Due date & time
           </Text>
           <View style={styles.dateRow}>
             <Pressable
               onPress={openDatePicker}
-              style={[
+              style={({ pressed }) => [
                 styles.dateBtn,
                 {
-                  backgroundColor: colors.backgroundElement,
+                  backgroundColor: colors.background,
                   borderColor: colors.border,
+                  opacity: pressed ? 0.8 : 1,
                 },
               ]}>
               <MaterialIcons name="calendar-today" size={18} color={colors.primary} />
@@ -256,11 +306,12 @@ export default function ItemScreen() {
 
             <Pressable
               onPress={openTimePicker}
-              style={[
+              style={({ pressed }) => [
                 styles.timeBtn,
                 {
-                  backgroundColor: colors.backgroundElement,
+                  backgroundColor: colors.background,
                   borderColor: colors.border,
+                  opacity: pressed ? 0.8 : 1,
                 },
               ]}>
               <MaterialIcons name="schedule" size={18} color={colors.primary} />
@@ -282,9 +333,14 @@ export default function ItemScreen() {
               </Text>
             </View>
           )}
-        </View>
+        </Animated.View>
 
-        <View style={styles.field}>
+        <Animated.View
+          entering={FadeInDown.delay(180).springify().damping(18)}
+          style={[
+            styles.surfaceCard,
+            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+          ]}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>
             Reminder frequency
           </Text>
@@ -298,9 +354,7 @@ export default function ItemScreen() {
                   style={[
                     styles.freqOption,
                     {
-                      backgroundColor: selected
-                        ? colors.backgroundSelected
-                        : colors.backgroundElement,
+                      backgroundColor: selected ? colors.primarySoft : colors.background,
                       borderColor: selected ? colors.primary : colors.border,
                     },
                   ]}>
@@ -309,26 +363,36 @@ export default function ItemScreen() {
                     size={20}
                     color={selected ? colors.primary : colors.textSecondary}
                   />
-                  <Text style={[styles.freqText, { color: colors.text }]}>
-                    {FREQUENCY_LABELS[freq]}
-                  </Text>
+                  <View style={styles.freqTextWrap}>
+                    <Text style={[styles.freqText, { color: colors.text }]}>
+                      {FREQUENCY_LABELS[freq]}
+                    </Text>
+                    <Text style={[styles.freqHint, { color: colors.textSecondary }]}>
+                      {FREQUENCY_HINTS[freq]}
+                    </Text>
+                  </View>
                 </Pressable>
               );
             })}
           </View>
-        </View>
+        </Animated.View>
 
         {isEditing && (
-          <View style={styles.field}>
+          <Animated.View
+            entering={FadeInDown.delay(220).springify().damping(18)}
+            style={[
+              styles.surfaceCard,
+              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            ]}>
             <Text style={[styles.label, { color: colors.textSecondary }]}>Status</Text>
             <Pressable
               onPress={() => setStatus((s) => (s === 'done' ? 'pending' : 'done'))}
               style={[
-                styles.freqOption,
+                styles.statusOption,
                 {
                   backgroundColor:
-                    status === 'done' ? colors.successBg : colors.backgroundElement,
-                  borderColor: status === 'done' ? colors.success : colors.border,
+                    status === 'done' ? colors.successBg : colors.background,
+                  borderColor: status === 'done' ? colors.successBorder : colors.border,
                 },
               ]}>
               <MaterialIcons
@@ -340,23 +404,31 @@ export default function ItemScreen() {
                 {status === 'done' ? getDoneStatusLabel(type) : 'Pending'}
               </Text>
             </Pressable>
-          </View>
+          </Animated.View>
         )}
 
-        <Pressable
+        <AnimatedPressable
           onPress={handleSave}
+          onPressIn={() => {
+            saveScale.value = withSpring(0.97, { damping: 16, stiffness: 320 });
+          }}
+          onPressOut={() => {
+            saveScale.value = withSpring(1, { damping: 16, stiffness: 320 });
+          }}
           disabled={isSaving}
-          style={({ pressed }) => [
+          style={[
             styles.saveBtn,
+            saveAnimatedStyle,
             {
               backgroundColor: colors.primary,
-              opacity: isSaving || pressed ? 0.8 : 1,
+              opacity: isSaving ? 0.7 : 1,
             },
           ]}>
+          <MaterialIcons name="check" size={20} color={colors.primaryText} />
           <Text style={[styles.saveBtnText, { color: colors.primaryText }]}>
             {isSaving ? 'Saving...' : isEditing ? 'Save Changes' : 'Save Deadline'}
           </Text>
-        </Pressable>
+        </AnimatedPressable>
 
         {isEditing && (
           <Pressable
@@ -386,16 +458,22 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
-    gap: 18,
+    gap: 14,
+  },
+  surfaceCard: {
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 12,
   },
   field: {
-    gap: 8,
+    gap: 6,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.7,
   },
   input: {
     borderWidth: 1,
@@ -403,21 +481,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+    fontWeight: '500',
   },
-  chipRow: {
+  chipGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 10,
-    borderWidth: 1,
+  typeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    minWidth: '47%',
+    flexGrow: 1,
   },
   chipText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   dateRow: {
     flexDirection: 'row',
@@ -454,7 +538,6 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    marginTop: 4,
   },
   warningText: {
     flex: 1,
@@ -466,25 +549,49 @@ const styles = StyleSheet.create({
   freqOption: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1.5,
+  },
+  freqTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  freqText: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  freqHint: {
+    fontSize: 12,
+  },
+  statusOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 12,
-    borderWidth: 1,
-  },
-  freqText: {
-    fontSize: 15,
-    fontWeight: '500',
+    borderWidth: 1.5,
   },
   saveBtn: {
-    marginTop: 8,
-    paddingVertical: 15,
-    borderRadius: 12,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 4,
+    paddingVertical: 16,
+    borderRadius: 14,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
   },
   saveBtnText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   deleteBtn: {
     flexDirection: 'row',
@@ -492,7 +599,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
   },
   deleteBtnText: {

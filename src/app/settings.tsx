@@ -3,6 +3,7 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { set } from 'date-fns';
 import React from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { useDeadlines } from '@/context/DeadlinesContext';
 import { useTheme } from '@/hooks/use-theme';
@@ -32,7 +33,9 @@ export default function SettingsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={styles.section}>
+      <Animated.View
+        entering={FadeInDown.delay(30).springify().damping(18)}
+        style={styles.section}>
         <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
           Notifications
         </Text>
@@ -47,8 +50,14 @@ export default function SettingsScreen() {
             },
           ]}>
           <View style={styles.rowLeft}>
-            <MaterialIcons name="notifications-active" size={22} color={colors.primary} />
-            <View>
+            <View style={[styles.iconBadge, { backgroundColor: colors.primarySoft }]}>
+              <MaterialIcons
+                name="notifications-active"
+                size={20}
+                color={colors.primary}
+              />
+            </View>
+            <View style={styles.rowTextWrap}>
               <Text style={[styles.rowTitle, { color: colors.text }]}>
                 Daily reminder time
               </Text>
@@ -57,19 +66,24 @@ export default function SettingsScreen() {
               </Text>
             </View>
           </View>
-          <Text style={[styles.timeValue, { color: colors.primary }]}>
-            {formatReminderTimeLabel(settings.reminderTime)}
-          </Text>
+          <View style={[styles.timePill, { backgroundColor: colors.primarySoft }]}>
+            <Text style={[styles.timeValue, { color: colors.primary }]}>
+              {formatReminderTimeLabel(settings.reminderTime)}
+            </Text>
+          </View>
         </Pressable>
-      </View>
+      </Animated.View>
 
-      <View
+      <Animated.View
+        entering={FadeInDown.delay(90).springify().damping(18)}
         style={[
           styles.tipCard,
           { backgroundColor: colors.backgroundElement, borderColor: colors.border },
         ]}>
         <View style={styles.tipHeader}>
-          <MaterialIcons name="battery-alert" size={20} color={colors.warning} />
+          <View style={[styles.iconBadge, { backgroundColor: colors.warningBg }]}>
+            <MaterialIcons name="battery-alert" size={20} color={colors.warning} />
+          </View>
           <Text style={[styles.tipTitle, { color: colors.text }]}>
             Keep reminders on time
           </Text>
@@ -83,13 +97,18 @@ export default function SettingsScreen() {
           onPress={() => Linking.openSettings()}
           style={({ pressed }) => [
             styles.settingsBtn,
-            { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
+            {
+              backgroundColor: colors.backgroundSubtle,
+              borderColor: colors.border,
+              opacity: pressed ? 0.7 : 1,
+            },
           ]}>
+          <MaterialIcons name="open-in-new" size={16} color={colors.primary} />
           <Text style={[styles.settingsBtnText, { color: colors.primary }]}>
             Open App Settings
           </Text>
         </Pressable>
-      </View>
+      </Animated.View>
 
       <Text style={[styles.footerNote, { color: colors.textSecondary }]}>
         All deadlines are stored locally on your device. Uninstalling the app removes saved
@@ -109,17 +128,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionLabel: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.7,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     gap: 12,
   },
@@ -129,43 +148,61 @@ const styles = StyleSheet.create({
     gap: 12,
     flex: 1,
   },
+  iconBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowTextWrap: {
+    flex: 1,
+  },
   rowTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   rowSubtitle: {
     fontSize: 12,
     marginTop: 2,
   },
+  timePill: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
   timeValue: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '800',
   },
   tipCard: {
-    padding: 14,
-    borderRadius: 14,
+    padding: 16,
+    borderRadius: 16,
     borderWidth: 1,
-    gap: 8,
+    gap: 10,
   },
   tipHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   tipTitle: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
   },
   tipBody: {
     fontSize: 13,
-    lineHeight: 19,
+    lineHeight: 20,
   },
   settingsBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     alignSelf: 'flex-start',
-    marginTop: 4,
+    marginTop: 2,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingVertical: 9,
+    borderRadius: 10,
     borderWidth: 1,
   },
   settingsBtnText: {
