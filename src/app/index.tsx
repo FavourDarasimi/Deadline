@@ -20,6 +20,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DeadlineCard } from '@/components/DeadlineCard';
+import { GlassBackdrop } from '@/components/GlassBackdrop';
 import { useDeadlines } from '@/context/DeadlinesContext';
 import { useTheme } from '@/hooks/use-theme';
 import type { DeadlineItem } from '@/types/deadline';
@@ -88,22 +89,21 @@ export default function HomeScreen() {
     };
   }, [items, nowMs]);
 
-  const getSectionColor = (key: DeadlineSection['key']) => {
-    if (key === 'overdue') return colors.danger;
-    if (key === 'done') return colors.success;
-    return colors.primary;
-  };
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={styles.container}>
+      <GlassBackdrop />
+
       {permissionState === 'denied' && (
         <Animated.View
           entering={FadeInDown.springify()}
           style={[
             styles.banner,
-            { backgroundColor: colors.warningBg, borderColor: colors.warningBorder },
+            {
+              backgroundColor: colors.glassSurfaceStrong,
+              borderColor: colors.borderStrong,
+            },
           ]}>
-          <MaterialIcons name="notifications-off" size={20} color={colors.warning} />
+          <MaterialIcons name="notifications-off" size={20} color={colors.text} />
           <Text style={[styles.bannerText, { color: colors.text }]}>
             Notifications are off. Enable them in system settings to get reminders.
           </Text>
@@ -111,9 +111,11 @@ export default function HomeScreen() {
             onPress={() => Linking.openSettings()}
             style={({ pressed }) => [
               styles.bannerBtn,
-              { backgroundColor: colors.warning, opacity: pressed ? 0.8 : 1 },
+              { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 },
             ]}>
-            <Text style={styles.bannerBtnText}>Settings</Text>
+            <Text style={[styles.bannerBtnText, { color: colors.primaryText }]}>
+              Settings
+            </Text>
           </Pressable>
         </Animated.View>
       )}
@@ -122,32 +124,42 @@ export default function HomeScreen() {
         <Animated.View entering={FadeIn.duration(350)} style={styles.emptyContainer}>
           <View
             style={[
-              styles.emptyIconCircle,
-              { backgroundColor: colors.primarySoft, borderColor: colors.border },
-            ]}>
-            <MaterialIcons name="event-available" size={44} color={colors.primary} />
-          </View>
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>
-            All clear for now
-          </Text>
-          <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-            Track assignments, presentations, and exams offline with custom reminder
-            schedules.
-          </Text>
-          <Pressable
-            onPress={() => router.push('/item')}
-            style={({ pressed }) => [
-              styles.emptyCta,
+              styles.emptyCard,
               {
-                backgroundColor: colors.primary,
-                opacity: pressed ? 0.85 : 1,
+                backgroundColor: colors.glassSurface,
+                borderColor: colors.border,
+                borderTopColor: colors.glassBorder,
               },
             ]}>
-            <MaterialIcons name="add" size={20} color={colors.primaryText} />
-            <Text style={[styles.emptyCtaText, { color: colors.primaryText }]}>
-              Add your first deadline
+            <View
+              style={[
+                styles.emptyIconCircle,
+                { backgroundColor: colors.glassDarkTint, borderColor: colors.border },
+              ]}>
+              <MaterialIcons name="event-available" size={40} color={colors.text} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>
+              All clear for now
             </Text>
-          </Pressable>
+            <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
+              Track assignments, presentations, and exams offline with custom reminder
+              schedules.
+            </Text>
+            <Pressable
+              onPress={() => router.push('/item')}
+              style={({ pressed }) => [
+                styles.emptyCta,
+                {
+                  backgroundColor: colors.primary,
+                  opacity: pressed ? 0.85 : 1,
+                },
+              ]}>
+              <MaterialIcons name="add" size={20} color={colors.primaryText} />
+              <Text style={[styles.emptyCtaText, { color: colors.primaryText }]}>
+                Add your first deadline
+              </Text>
+            </Pressable>
+          </View>
         </Animated.View>
       ) : (
         <SectionList
@@ -160,19 +172,30 @@ export default function HomeScreen() {
                   styles.statCard,
                   {
                     backgroundColor:
-                      counts.overdue > 0 ? colors.dangerBg : colors.backgroundElement,
+                      counts.overdue > 0 ? colors.primary : colors.glassSurface,
                     borderColor:
-                      counts.overdue > 0 ? colors.dangerBorder : colors.border,
+                      counts.overdue > 0 ? colors.primary : colors.border,
+                    borderTopColor:
+                      counts.overdue > 0 ? colors.primary : colors.glassBorder,
                   },
                 ]}>
                 <Text
                   style={[
                     styles.statNumber,
-                    { color: counts.overdue > 0 ? colors.danger : colors.text },
+                    { color: counts.overdue > 0 ? colors.primaryText : colors.text },
                   ]}>
                   {counts.overdue}
                 </Text>
-                <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.statLabel,
+                    {
+                      color:
+                        counts.overdue > 0
+                          ? 'rgba(255,255,255,0.78)'
+                          : colors.textSecondary,
+                    },
+                  ]}>
                   Overdue
                 </Text>
               </View>
@@ -181,11 +204,12 @@ export default function HomeScreen() {
                 style={[
                   styles.statCard,
                   {
-                    backgroundColor: colors.backgroundElement,
+                    backgroundColor: colors.glassSurface,
                     borderColor: colors.border,
+                    borderTopColor: colors.glassBorder,
                   },
                 ]}>
-                <Text style={[styles.statNumber, { color: colors.primary }]}>
+                <Text style={[styles.statNumber, { color: colors.text }]}>
                   {counts.upcoming}
                 </Text>
                 <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
@@ -197,11 +221,12 @@ export default function HomeScreen() {
                 style={[
                   styles.statCard,
                   {
-                    backgroundColor: colors.backgroundElement,
+                    backgroundColor: colors.glassSurface,
                     borderColor: colors.border,
+                    borderTopColor: colors.glassBorder,
                   },
                 ]}>
-                <Text style={[styles.statNumber, { color: colors.success }]}>
+                <Text style={[styles.statNumber, { color: colors.text }]}>
                   {counts.done}
                 </Text>
                 <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
@@ -217,37 +242,43 @@ export default function HomeScreen() {
           SectionSeparatorComponent={() => <View style={styles.sectionSpacer} />}
           ItemSeparatorComponent={() => <View style={styles.itemSpacer} />}
           stickySectionHeadersEnabled={false}
-          renderSectionHeader={({ section }) => {
-            const dotColor = getSectionColor(section.key);
-            return (
-              <View style={styles.sectionHeader}>
-                <View style={styles.sectionLeft}>
-                  <View style={[styles.sectionDot, { backgroundColor: dotColor }]} />
-                  <Text
-                    style={[
-                      styles.sectionTitle,
-                      {
-                        color:
-                          section.key === 'overdue'
-                            ? colors.danger
-                            : colors.textSecondary,
-                      },
-                    ]}>
-                    {section.title}
-                  </Text>
-                </View>
+          renderSectionHeader={({ section }) => (
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionLeft}>
                 <View
                   style={[
-                    styles.countPill,
-                    { backgroundColor: colors.backgroundSubtle },
+                    styles.sectionDot,
+                    {
+                      backgroundColor:
+                        section.key === 'done' ? colors.textMuted : colors.primary,
+                    },
+                  ]}
+                />
+                <Text
+                  style={[
+                    styles.sectionTitle,
+                    {
+                      color:
+                        section.key === 'overdue' ? colors.text : colors.textSecondary,
+                    },
                   ]}>
-                  <Text style={[styles.countPillText, { color: colors.textSecondary }]}>
-                    {section.data.length}
-                  </Text>
-                </View>
+                  {section.title}
+                </Text>
               </View>
-            );
-          }}
+              <View
+                style={[
+                  styles.countPill,
+                  {
+                    backgroundColor: colors.glassSurfaceStrong,
+                    borderColor: colors.border,
+                  },
+                ]}>
+                <Text style={[styles.countPillText, { color: colors.text }]}>
+                  {section.data.length}
+                </Text>
+              </View>
+            </View>
+          )}
           renderItem={({ item, index, section }) => (
             <DeadlineCard
               item={item}
@@ -275,7 +306,10 @@ export default function HomeScreen() {
           style={[
             styles.fab,
             fabAnimatedStyle,
-            { backgroundColor: colors.primary },
+            {
+              backgroundColor: colors.primary,
+              borderColor: colors.glassBorder,
+            },
           ]}>
           <MaterialIcons name="add" size={28} color={colors.primaryText} />
         </AnimatedPressable>
@@ -295,7 +329,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 10,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
   },
   bannerText: {
@@ -305,11 +339,10 @@ const styles = StyleSheet.create({
   },
   bannerBtn: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingVertical: 7,
+    borderRadius: 9,
   },
   bannerBtnText: {
-    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -320,9 +353,9 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 13,
     paddingHorizontal: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     alignItems: 'center',
     gap: 2,
@@ -365,9 +398,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   countPill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 2,
     borderRadius: 10,
+    borderWidth: 1,
   },
   countPillText: {
     fontSize: 11,
@@ -383,13 +417,21 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: 24,
+  },
+  emptyCard: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 32,
+    paddingHorizontal: 24,
+    borderRadius: 24,
+    borderWidth: 1,
     gap: 12,
   },
   emptyIconCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 28,
+    width: 80,
+    height: 80,
+    borderRadius: 24,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -425,12 +467,13 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 20,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 6,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.22,
     shadowRadius: 8,
   },
 });

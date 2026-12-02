@@ -1,8 +1,8 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { DeadlinesProvider, useDeadlines } from '@/context/DeadlinesContext';
 import { useTheme } from '@/hooks/use-theme';
@@ -40,12 +40,12 @@ function RootNavigator() {
               style={({ pressed }) => [
                 styles.headerBtn,
                 {
-                  backgroundColor: colors.backgroundElement,
+                  backgroundColor: colors.glassSurfaceStrong,
                   borderColor: colors.border,
                   opacity: pressed ? 0.7 : 1,
                 },
               ]}>
-              <MaterialIcons name="tune" size={20} color={colors.text} />
+              <MaterialIcons name="settings" size={20} color={colors.text} />
             </Pressable>
           ),
         }}
@@ -70,10 +70,8 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={DefaultTheme}>
       <DeadlinesProvider>
         <RootNavigator />
       </DeadlinesProvider>

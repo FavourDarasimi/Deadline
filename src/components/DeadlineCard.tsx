@@ -45,7 +45,6 @@ export function DeadlineCard({
 }: DeadlineCardProps) {
   const colors = useTheme();
   const isDone = item.status === 'done';
-  const typePalette = colors.typeColors[item.type];
 
   const cardScale = useSharedValue(1);
   const checkScale = useSharedValue(1);
@@ -57,12 +56,6 @@ export function DeadlineCard({
   const checkAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: checkScale.value }],
   }));
-
-  const accentColor = isDone
-    ? colors.success
-    : isOverdue
-      ? colors.danger
-      : typePalette.accent;
 
   const statusText = isDone
     ? getDoneStatusLabel(item.type)
@@ -95,13 +88,16 @@ export function DeadlineCard({
           styles.card,
           cardAnimatedStyle,
           {
-            backgroundColor: isOverdue ? colors.dangerBg : colors.backgroundElement,
-            borderColor: isOverdue ? colors.dangerBorder : colors.border,
-            opacity: isDone ? 0.72 : 1,
+            backgroundColor: isDone
+              ? colors.glassSurfaceMuted
+              : isOverdue
+                ? colors.glassSurfaceStrong
+                : colors.glassSurface,
+            borderColor: isOverdue ? colors.borderStrong : colors.border,
+            borderTopColor: colors.glassBorder,
+            opacity: isDone ? 0.68 : 1,
           },
         ]}>
-        <View style={[styles.accentBar, { backgroundColor: accentColor }]} />
-
         <Pressable
           onPress={(e) => {
             e.stopPropagation();
@@ -118,14 +114,14 @@ export function DeadlineCard({
               checkAnimatedStyle,
               {
                 borderColor: isDone
-                  ? colors.success
+                  ? colors.primary
                   : isOverdue
-                    ? colors.danger
+                    ? colors.primary
                     : colors.textSecondary,
-                backgroundColor: isDone ? colors.success : 'transparent',
+                backgroundColor: isDone ? colors.primary : 'transparent',
               },
             ]}>
-            {isDone && <MaterialIcons name="check" size={16} color="#FFFFFF" />}
+            {isDone && <MaterialIcons name="check" size={16} color={colors.primaryText} />}
           </Animated.View>
         </Pressable>
 
@@ -135,15 +131,13 @@ export function DeadlineCard({
               style={[
                 styles.coursePill,
                 {
-                  backgroundColor: isOverdue
-                    ? colors.dangerBorder
-                    : colors.backgroundSubtle,
+                  backgroundColor: isOverdue ? colors.primary : colors.glassDarkTint,
                 },
               ]}>
               <Text
                 style={[
                   styles.courseCode,
-                  { color: isOverdue ? colors.danger : colors.text },
+                  { color: isOverdue ? colors.primaryText : colors.text },
                 ]}
                 numberOfLines={1}>
                 {item.courseCode}
@@ -154,15 +148,12 @@ export function DeadlineCard({
               style={[
                 styles.typeBadge,
                 {
-                  backgroundColor: typePalette.bg,
+                  backgroundColor: colors.glassDarkTint,
+                  borderColor: colors.border,
                 },
               ]}>
-              <MaterialIcons
-                name={TYPE_ICONS[item.type]}
-                size={12}
-                color={typePalette.text}
-              />
-              <Text style={[styles.typeText, { color: typePalette.text }]}>
+              <MaterialIcons name={TYPE_ICONS[item.type]} size={12} color={colors.text} />
+              <Text style={[styles.typeText, { color: colors.text }]}>
                 {ITEM_TYPE_LABELS[item.type]}
               </Text>
             </View>
@@ -191,23 +182,13 @@ export function DeadlineCard({
                       : 'schedule'
                 }
                 size={14}
-                color={
-                  isDone
-                    ? colors.success
-                    : isOverdue
-                      ? colors.danger
-                      : colors.textSecondary
-                }
+                color={isOverdue ? colors.text : colors.textSecondary}
               />
               <Text
                 style={[
                   styles.dueText,
                   {
-                    color: isDone
-                      ? colors.success
-                      : isOverdue
-                        ? colors.danger
-                        : colors.textSecondary,
+                    color: isOverdue || isDone ? colors.text : colors.textSecondary,
                     fontWeight: isOverdue || isDone ? '700' : '500',
                   },
                 ]}>
@@ -238,18 +219,9 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     overflow: 'hidden',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-  },
-  accentBar: {
-    width: 5,
-    alignSelf: 'stretch',
   },
   checkboxHitArea: {
     paddingLeft: 12,
@@ -279,7 +251,7 @@ const styles = StyleSheet.create({
   coursePill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 7,
   },
   courseCode: {
     fontSize: 11,
@@ -293,6 +265,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
+    borderWidth: 1,
   },
   typeText: {
     fontSize: 11,

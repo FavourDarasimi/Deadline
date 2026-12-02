@@ -21,6 +21,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GlassBackdrop } from '@/components/GlassBackdrop';
 import { useDeadlines } from '@/context/DeadlinesContext';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -176,14 +177,15 @@ export default function ItemScreen() {
   };
 
   return (
-    <>
+    <View style={styles.root}>
+      <GlassBackdrop />
       <Stack.Screen
         options={{
           title: isEditing ? 'Edit Deadline' : 'New Deadline',
         }}
       />
       <ScrollView
-        style={[styles.container, { backgroundColor: colors.background }]}
+        style={styles.container}
         contentContainerStyle={[
           styles.content,
           { paddingBottom: 36 + insets.bottom },
@@ -193,7 +195,11 @@ export default function ItemScreen() {
           entering={FadeInDown.delay(30).springify().damping(18)}
           style={[
             styles.surfaceCard,
-            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            {
+              backgroundColor: colors.glassSurface,
+              borderColor: colors.border,
+              borderTopColor: colors.glassBorder,
+            },
           ]}>
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.textSecondary }]}>Title</Text>
@@ -201,11 +207,11 @@ export default function ItemScreen() {
               value={title}
               onChangeText={setTitle}
               placeholder="e.g. Lab Report 3"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.textMuted}
               style={[
                 styles.input,
                 {
-                  backgroundColor: colors.background,
+                  backgroundColor: colors.glassSurfaceStrong,
                   borderColor: colors.border,
                   color: colors.text,
                 },
@@ -223,13 +229,13 @@ export default function ItemScreen() {
               value={courseCode}
               onChangeText={(text) => setCourseCode(text.toUpperCase())}
               placeholder="e.g. CSC 301"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.textMuted}
               autoCapitalize="characters"
               autoCorrect={false}
               style={[
                 styles.input,
                 {
-                  backgroundColor: colors.background,
+                  backgroundColor: colors.glassSurfaceStrong,
                   borderColor: colors.border,
                   color: colors.text,
                 },
@@ -242,13 +248,16 @@ export default function ItemScreen() {
           entering={FadeInDown.delay(80).springify().damping(18)}
           style={[
             styles.surfaceCard,
-            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            {
+              backgroundColor: colors.glassSurface,
+              borderColor: colors.border,
+              borderTopColor: colors.glassBorder,
+            },
           ]}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>Category</Text>
           <View style={styles.chipGrid}>
             {ITEM_TYPES.map((t) => {
               const selected = type === t;
-              const palette = colors.typeColors[t];
               return (
                 <Pressable
                   key={t}
@@ -256,19 +265,21 @@ export default function ItemScreen() {
                   style={[
                     styles.typeChip,
                     {
-                      backgroundColor: selected ? palette.bg : colors.background,
-                      borderColor: selected ? palette.accent : colors.border,
+                      backgroundColor: selected
+                        ? colors.primary
+                        : colors.glassSurfaceStrong,
+                      borderColor: selected ? colors.primary : colors.border,
                     },
                   ]}>
                   <MaterialIcons
                     name={TYPE_ICONS[t]}
                     size={18}
-                    color={selected ? palette.accent : colors.textSecondary}
+                    color={selected ? colors.primaryText : colors.textSecondary}
                   />
                   <Text
                     style={[
                       styles.chipText,
-                      { color: selected ? palette.text : colors.text },
+                      { color: selected ? colors.primaryText : colors.text },
                     ]}>
                     {ITEM_TYPE_LABELS[t]}
                   </Text>
@@ -282,7 +293,11 @@ export default function ItemScreen() {
           entering={FadeInDown.delay(130).springify().damping(18)}
           style={[
             styles.surfaceCard,
-            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            {
+              backgroundColor: colors.glassSurface,
+              borderColor: colors.border,
+              borderTopColor: colors.glassBorder,
+            },
           ]}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>
             Due date & time
@@ -293,12 +308,12 @@ export default function ItemScreen() {
               style={({ pressed }) => [
                 styles.dateBtn,
                 {
-                  backgroundColor: colors.background,
+                  backgroundColor: colors.glassSurfaceStrong,
                   borderColor: colors.border,
                   opacity: pressed ? 0.8 : 1,
                 },
               ]}>
-              <MaterialIcons name="calendar-today" size={18} color={colors.primary} />
+              <MaterialIcons name="calendar-today" size={18} color={colors.text} />
               <Text style={[styles.dateBtnText, { color: colors.text }]}>
                 {format(dueDate, 'EEE, MMM d, yyyy')}
               </Text>
@@ -309,12 +324,12 @@ export default function ItemScreen() {
               style={({ pressed }) => [
                 styles.timeBtn,
                 {
-                  backgroundColor: colors.background,
+                  backgroundColor: colors.glassSurfaceStrong,
                   borderColor: colors.border,
                   opacity: pressed ? 0.8 : 1,
                 },
               ]}>
-              <MaterialIcons name="schedule" size={18} color={colors.primary} />
+              <MaterialIcons name="schedule" size={18} color={colors.text} />
               <Text style={[styles.dateBtnText, { color: colors.text }]}>
                 {format(dueDate, 'h:mm a')}
               </Text>
@@ -325,9 +340,12 @@ export default function ItemScreen() {
             <View
               style={[
                 styles.warningBox,
-                { backgroundColor: colors.warningBg, borderColor: colors.warningBorder },
+                {
+                  backgroundColor: colors.glassDarkTint,
+                  borderColor: colors.borderStrong,
+                },
               ]}>
-              <MaterialIcons name="warning-amber" size={18} color={colors.warning} />
+              <MaterialIcons name="warning-amber" size={18} color={colors.text} />
               <Text style={[styles.warningText, { color: colors.text }]}>
                 This due time is in the past — no reminders will be scheduled.
               </Text>
@@ -339,7 +357,11 @@ export default function ItemScreen() {
           entering={FadeInDown.delay(180).springify().damping(18)}
           style={[
             styles.surfaceCard,
-            { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+            {
+              backgroundColor: colors.glassSurface,
+              borderColor: colors.border,
+              borderTopColor: colors.glassBorder,
+            },
           ]}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>
             Reminder frequency
@@ -354,7 +376,9 @@ export default function ItemScreen() {
                   style={[
                     styles.freqOption,
                     {
-                      backgroundColor: selected ? colors.primarySoft : colors.background,
+                      backgroundColor: selected
+                        ? colors.glassSurfaceStrong
+                        : colors.glassSurfaceMuted,
                       borderColor: selected ? colors.primary : colors.border,
                     },
                   ]}>
@@ -382,7 +406,11 @@ export default function ItemScreen() {
             entering={FadeInDown.delay(220).springify().damping(18)}
             style={[
               styles.surfaceCard,
-              { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+              {
+                backgroundColor: colors.glassSurface,
+                borderColor: colors.border,
+                borderTopColor: colors.glassBorder,
+              },
             ]}>
             <Text style={[styles.label, { color: colors.textSecondary }]}>Status</Text>
             <Pressable
@@ -391,16 +419,20 @@ export default function ItemScreen() {
                 styles.statusOption,
                 {
                   backgroundColor:
-                    status === 'done' ? colors.successBg : colors.background,
-                  borderColor: status === 'done' ? colors.successBorder : colors.border,
+                    status === 'done' ? colors.primary : colors.glassSurfaceStrong,
+                  borderColor: status === 'done' ? colors.primary : colors.border,
                 },
               ]}>
               <MaterialIcons
                 name={status === 'done' ? 'check-box' : 'check-box-outline-blank'}
                 size={22}
-                color={status === 'done' ? colors.success : colors.textSecondary}
+                color={status === 'done' ? colors.primaryText : colors.textSecondary}
               />
-              <Text style={[styles.freqText, { color: colors.text }]}>
+              <Text
+                style={[
+                  styles.freqText,
+                  { color: status === 'done' ? colors.primaryText : colors.text },
+                ]}>
                 {status === 'done' ? getDoneStatusLabel(type) : 'Pending'}
               </Text>
             </Pressable>
@@ -436,23 +468,26 @@ export default function ItemScreen() {
             style={({ pressed }) => [
               styles.deleteBtn,
               {
-                borderColor: colors.dangerBorder,
-                backgroundColor: colors.dangerBg,
+                borderColor: colors.borderStrong,
+                backgroundColor: colors.glassSurfaceStrong,
                 opacity: pressed ? 0.8 : 1,
               },
             ]}>
-            <MaterialIcons name="delete-outline" size={20} color={colors.danger} />
-            <Text style={[styles.deleteBtnText, { color: colors.danger }]}>
+            <MaterialIcons name="delete-outline" size={20} color={colors.text} />
+            <Text style={[styles.deleteBtnText, { color: colors.text }]}>
               Delete Deadline
             </Text>
           </Pressable>
         )}
       </ScrollView>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },
@@ -462,7 +497,7 @@ const styles = StyleSheet.create({
   },
   surfaceCard: {
     padding: 14,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     gap: 12,
   },
@@ -583,11 +618,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingVertical: 16,
     borderRadius: 14,
-    elevation: 3,
+    elevation: 4,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
   },
   saveBtnText: {
     fontSize: 16,

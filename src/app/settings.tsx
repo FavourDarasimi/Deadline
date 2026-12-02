@@ -5,6 +5,7 @@ import React from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { GlassBackdrop } from '@/components/GlassBackdrop';
 import { useDeadlines } from '@/context/DeadlinesContext';
 import { useTheme } from '@/hooks/use-theme';
 import { formatReminderTimeLabel, parseReminderTime } from '@/utils/reminders';
@@ -32,7 +33,9 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={styles.container}>
+      <GlassBackdrop />
+
       <Animated.View
         entering={FadeInDown.delay(30).springify().damping(18)}
         style={styles.section}>
@@ -44,18 +47,15 @@ export default function SettingsScreen() {
           style={({ pressed }) => [
             styles.row,
             {
-              backgroundColor: colors.backgroundElement,
+              backgroundColor: colors.glassSurface,
               borderColor: colors.border,
+              borderTopColor: colors.glassBorder,
               opacity: pressed ? 0.85 : 1,
             },
           ]}>
           <View style={styles.rowLeft}>
-            <View style={[styles.iconBadge, { backgroundColor: colors.primarySoft }]}>
-              <MaterialIcons
-                name="notifications-active"
-                size={20}
-                color={colors.primary}
-              />
+            <View style={[styles.iconBadge, { backgroundColor: colors.glassDarkTint }]}>
+              <MaterialIcons name="notifications-active" size={20} color={colors.text} />
             </View>
             <View style={styles.rowTextWrap}>
               <Text style={[styles.rowTitle, { color: colors.text }]}>
@@ -66,8 +66,8 @@ export default function SettingsScreen() {
               </Text>
             </View>
           </View>
-          <View style={[styles.timePill, { backgroundColor: colors.primarySoft }]}>
-            <Text style={[styles.timeValue, { color: colors.primary }]}>
+          <View style={[styles.timePill, { backgroundColor: colors.primary }]}>
+            <Text style={[styles.timeValue, { color: colors.primaryText }]}>
               {formatReminderTimeLabel(settings.reminderTime)}
             </Text>
           </View>
@@ -78,11 +78,15 @@ export default function SettingsScreen() {
         entering={FadeInDown.delay(90).springify().damping(18)}
         style={[
           styles.tipCard,
-          { backgroundColor: colors.backgroundElement, borderColor: colors.border },
+          {
+            backgroundColor: colors.glassSurface,
+            borderColor: colors.border,
+            borderTopColor: colors.glassBorder,
+          },
         ]}>
         <View style={styles.tipHeader}>
-          <View style={[styles.iconBadge, { backgroundColor: colors.warningBg }]}>
-            <MaterialIcons name="battery-alert" size={20} color={colors.warning} />
+          <View style={[styles.iconBadge, { backgroundColor: colors.glassDarkTint }]}>
+            <MaterialIcons name="battery-alert" size={20} color={colors.text} />
           </View>
           <Text style={[styles.tipTitle, { color: colors.text }]}>
             Keep reminders on time
@@ -98,13 +102,13 @@ export default function SettingsScreen() {
           style={({ pressed }) => [
             styles.settingsBtn,
             {
-              backgroundColor: colors.backgroundSubtle,
+              backgroundColor: colors.glassSurfaceStrong,
               borderColor: colors.border,
               opacity: pressed ? 0.7 : 1,
             },
           ]}>
-          <MaterialIcons name="open-in-new" size={16} color={colors.primary} />
-          <Text style={[styles.settingsBtnText, { color: colors.primary }]}>
+          <MaterialIcons name="open-in-new" size={16} color={colors.text} />
+          <Text style={[styles.settingsBtnText, { color: colors.text }]}>
             Open App Settings
           </Text>
         </Pressable>
@@ -138,7 +142,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     gap: 12,
   },
@@ -177,7 +181,7 @@ const styles = StyleSheet.create({
   },
   tipCard: {
     padding: 16,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     gap: 10,
   },
