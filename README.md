@@ -1,57 +1,72 @@
-# Welcome to your Expo app 👋
+# Deadline
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Description
 
-## Get started
+Deadline is a polished, offline-first mobile app that helps students and professionals stay on top of assignments, exams, presentations, and other time-sensitive tasks. It focuses on speed, simplicity, and reliability, with local storage and push reminders that keep users informed without relying on cloud services.
 
-1. Install dependencies
+## Overview
 
-   ```bash
-   npm install
-   ```
+Deadline helps people keep track of what is due and when. Users can quickly add items, organize them by course and category, set custom reminder schedules, and mark work as complete. Everything stays on the device, so the app works even without an internet connection.
 
-2. Start the app
+## Usage
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+To run the app in development mode:
 
 ```bash
-npm run reset-project
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+This starts the Expo development server. From there, you can open the app on an Android emulator, iOS simulator, or Expo Go.
 
-### Other setup steps
+To run on a specific platform:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx expo start --android
+npx expo start --ios
+npx expo start --web
+```
 
-## Learn more
+Once the app is running:
 
-To learn more about developing your project with Expo, look at the following resources:
+1. Tap the floating button to create a new deadline.
+2. Enter a title and course code, then choose a category like Assignment, Presentation, Exam, or Other.
+3. Pick a due date and time.
+4. Select how often you want reminders: every day, every two days, or one day before the deadline.
+5. Save the deadline. It will appear in the list, grouped into Overdue, Upcoming, or Done.
+6. Tap any deadline to edit it, or tap the checkbox to mark it as complete.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Features
 
-## Join the community
+- Offline-first storage: all deadlines and settings are saved locally on the device.
+- Categorized deadlines: separate items into assignments, presentations, exams, and other tasks.
+- Custom reminder schedules: choose daily, every two days, or day-before reminders for each item.
+- Configurable reminder time: set your preferred daily reminder time in settings.
+- Automatic grouping: deadlines are sorted into Overdue, Upcoming, and Done sections.
+- Quick status toggles: mark items complete with a single tap and context-aware labels.
+- Dark and light mode: the app adapts to the system color scheme automatically.
 
-Join our community of developers creating universal apps.
+## Technologies Used
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-# Deadline
+| Technology | Description |
+|---|---|
+| [Expo](https://expo.dev) | React Native framework and tooling |
+| [React Native](https://reactnative.dev) | Cross-platform mobile UI |
+| [TypeScript](https://www.typescriptlang.org) | Static typing for JavaScript |
+| [React](https://react.dev) | UI library |
+| [Expo Router](https://docs.expo.dev/router/introduction) | File-based navigation |
+| [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated) | Smooth animations |
+| [date-fns](https://date-fns.org) | Date and time utilities |
+| [@react-native-async-storage/async-storage](https://react-native-async-storage.github.io/async-storage) | Local key-value storage |
+
+## Author Info
+
+- X (Twitter): [@code_with_dara](https://x.com/code_with_dara)
+
+## Badges
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
+[![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev/)
+[![date-fns](https://img.shields.io/badge/date--fns-770c28?style=for-the-badge)](https://date-fns.org/)
+
+[![Readme was generated by Dokugen](https://img.shields.io/badge/Readme%20was%20generated%20by-Dokugen-brightgreen)](https://dokugen.samueltuoyo.com)
