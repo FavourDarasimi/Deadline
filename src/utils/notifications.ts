@@ -20,30 +20,42 @@ Notifications.setNotificationHandler({
 
 export async function ensureNotificationChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(DEADLINES_CHANNEL_ID, {
-    name: 'Deadlines',
-    importance: Notifications.AndroidImportance.HIGH,
-    vibrationPattern: [0, 250, 250, 250],
-    lightColor: '#2563EB',
-  });
+  try {
+    await Notifications.setNotificationChannelAsync(DEADLINES_CHANNEL_ID, {
+      name: 'Deadlines',
+      importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: '#2563EB',
+    });
+  } catch (error) {
+    console.warn('Notification channel setup failed (use a development build for full support):', error);
+  }
 }
 
 export async function getNotificationPermissionState(): Promise<NotificationPermissionState> {
   if (Platform.OS === 'web') return 'denied';
-  const { status } = await Notifications.getPermissionsAsync();
-  if (status === 'granted') return 'granted';
-  if (status === 'denied') return 'denied';
-  return 'undetermined';
+  try {
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status === 'granted') return 'granted';
+    if (status === 'denied') return 'denied';
+    return 'undetermined';
+  } catch {
+    return 'denied';
+  }
 }
 
 export async function requestNotificationPermission(): Promise<NotificationPermissionState> {
   if (Platform.OS === 'web') return 'denied';
-  await ensureNotificationChannel();
-  const existing = await Notifications.getPermissionsAsync();
-  if (existing.status === 'granted') return 'granted';
-  const requested = await Notifications.requestPermissionsAsync();
-  if (requested.status === 'granted') return 'granted';
-  return 'denied';
+  try {
+    await ensureNotificationChannel();
+    const existing = await Notifications.getPermissionsAsync();
+    if (existing.status === 'granted') return 'granted';
+    const requested = await Notifications.requestPermissionsAsync();
+    if (requested.status === 'granted') return 'granted';
+    return 'denied';
+  } catch {
+    return 'denied';
+  }
 }
 
 export async function cancelItemReminders(notificationIds: string[]): Promise<void> {

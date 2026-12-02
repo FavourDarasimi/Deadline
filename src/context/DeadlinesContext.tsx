@@ -68,22 +68,29 @@ export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
 
     async function init() {
-      await ensureNotificationChannel();
-      const [loadedItems, loadedSettings, perm] = await Promise.all([
-        loadItems(),
-        loadSettings(),
-        getNotificationPermissionState(),
-      ]);
+      try {
+        await ensureNotificationChannel();
+        const [loadedItems, loadedSettings, perm] = await Promise.all([
+          loadItems(),
+          loadSettings(),
+          getNotificationPermissionState(),
+        ]);
 
-      if (!mounted) return;
-      setSettings(loadedSettings);
-      setPermissionState(perm);
+        if (!mounted) return;
+        setSettings(loadedSettings);
+        setPermissionState(perm);
 
-      const synced = await syncAllReminders(loadedItems, loadedSettings.reminderTime);
-      if (!mounted) return;
-      setItems(synced);
-      await saveItems(synced);
-      setIsLoading(false);
+        const synced = await syncAllReminders(loadedItems, loadedSettings.reminderTime);
+        if (!mounted) return;
+        setItems(synced);
+        await saveItems(synced);
+      } catch (error) {
+        console.warn('Initialization warning:', error);
+      } finally {
+        if (mounted) {
+          setIsLoading(false);
+        }
+      }
     }
 
     init();
