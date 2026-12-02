@@ -1,22 +1,40 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { set } from 'date-fns';
-import React from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassBackdrop } from '@/components/GlassBackdrop';
-import { useDeadlines } from '@/context/DeadlinesContext';
+import { useSettings } from '@/context/SemesterContext';
 import { useTheme } from '@/hooks/use-theme';
 import { formatReminderTimeLabel, parseReminderTime } from '@/utils/reminders';
 
-export default function SettingsScreen() {
-  const { settings, updateReminderTime } = useDeadlines();
-  const colors = useTheme();
+const LEAD_OPTIONS = [10, 15, 30, 45, 60];
 
-  const openTimePicker = () => {
+export default function SettingsScreen() {
+  const { settings, aiApiKey, updateSettings, updateAiApiKey } = useSettings();
+  const colors = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const [baseUrlInput, setBaseUrlInput] = useState(settings.aiBaseUrl);
+  const [modelInput, setModelInput] = useState(settings.aiModel);
+  const [apiKeyInput, setApiKeyInput] = useState(aiApiKey);
+  const [savedAiNotice, setSavedAiNotice] = useState(false);
+
+  const openTimePicker = (field: 'reminderTime' | 'studyReminderTime') => {
     if (Platform.OS !== 'android') return;
-    const { hours, minutes } = parseReminderTime(settings.reminderTime);
+    const { hours, minutes } = parseReminderTime(settings[field]);
     const current = set(new Date(), { hours, minutes, seconds: 0, milliseconds: 0 });
 
     DateTimePickerAndroid.open({
@@ -27,109 +45,296 @@ export default function SettingsScreen() {
         if (!selected) return;
         const hh = String(selected.getHours()).padStart(2, '0');
         const mm = String(selected.getMinutes()).padStart(2, '0');
-        updateReminderTime(`${hh}:${mm}`);
+        updateSettings({ [field]: `${hh}:${mm}` });
       },
     });
   };
 
-  return (
-    <View style={styles.container}>
-      <GlassBackdrop />
+  const handleSaveAiSettings = async () => {
+    await updateSettings({
+      aiBaseUrl: baseUrlInput.trim(),
+      aiModel: modelInput.trim(),
+    });
+    await updateAiApiKey(apiKeyInput);
+    setSavedAiNotice(true);
+    setTimeout(() => setSavedAiNotice(false), 2000);
+  };
 
-      <Animated.View
-        entering={FadeInDown.delay(30).springify().damping(18)}
-        style={styles.section}>
-        <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-          Notifications
-        </Text>
-        <Pressable
-          onPress={openTimePicker}
-          style={({ pressed }) => [
-            styles.row,
+  return (
+    <View style={styles.root}>
+      <GlassBackdrop />
+      <ScrollView
+        contentContainerStyle={[
+          styles.container,
+          { paddingBottom: 32 + insets.bottom },
+        ]}
+        keyboardShouldPersistTaps="handled">
+        <Animated.View
+          entering={FadeInDown.delay(30).springify().damping(18)}
+          style={styles.section}>
+          <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
+            Reminders
+          </Text>
+
+          <Pressable
+            onPress={() => openTimePicker('reminderTime')}
+            style={({ pressed }) => [
+              styles.row,
+              {
+                backgroundColor: colors.glassSurface,
+                borderColor: colors.border,
+                borderTopColor: colors.glassBorder,
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}>
+            <View style={styles.rowLeft}>
+              <View style={[styles.iconBadge, { backgroundColor: colors.glassDarkTint }]}>
+                <MaterialIcons name="event-note" size={20} color={colors.text} />
+              </View>
+              <View style={styles.rowTextWrap}>
+                <Text style={[styles.rowTitle, { color: colors.text }]}>
+                  Deadline reminder time
+                </Text>
+                <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
+                  Daily &amp; every-2-days reminders
+                </Text>
+              </View>
+            </View>
+            <View style={[styles.timePill, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.timeValue, { color: colors.primaryText }]}>
+                {formatReminderTimeLabel(settings.reminderTime)}
+              </Text>
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => openTimePicker('studyReminderTime')}
+            style={({ pressed }) => [
+              styles.row,
+              {
+                backgroundColor: colors.glassSurface,
+                borderColor: colors.border,
+                borderTopColor: colors.glassBorder,
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}>
+            <View style={styles.rowLeft}>
+              <View style={[styles.iconBadge, { backgroundColor: colors.glassDarkTint }]}>
+                <MaterialIcons name="school" size={20} color={colors.text} />
+              </View>
+              <View style={styles.rowTextWrap}>
+                <Text style={[styles.rowTitle, { color: colors.text }]}>
+                  Study reminder time
+                </Text>
+                <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
+                  Daily flashcard review prompt
+                </Text>
+              </View>
+            </View>
+            <View style={[styles.timePill, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.timeValue, { color: colors.primaryText }]}>
+                {formatReminderTimeLabel(settings.studyReminderTime)}
+              </Text>
+            </View>
+          </Pressable>
+
+          <View
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.glassSurface,
+                borderColor: colors.border,
+                borderTopColor: colors.glassBorder,
+              },
+            ]}>
+            <Text style={[styles.rowTitle, { color: colors.text }]}>
+              Class lead time
+            </Text>
+            <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
+              Minutes before a scheduled class starts
+            </Text>
+            <View style={styles.chipRow}>
+              {LEAD_OPTIONS.map((mins) => {
+                const selected = settings.classLeadMinutes === mins;
+                return (
+                  <Pressable
+                    key={mins}
+                    onPress={() => updateSettings({ classLeadMinutes: mins })}
+                    style={[
+                      styles.leadChip,
+                      {
+                        backgroundColor: selected
+                          ? colors.primary
+                          : colors.glassSurfaceStrong,
+                        borderColor: selected ? colors.primary : colors.border,
+                      },
+                    ]}>
+                    <Text
+                      style={[
+                        styles.leadChipText,
+                        { color: selected ? colors.primaryText : colors.text },
+                      ]}>
+                      {mins}m
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </Animated.View>
+
+        <Animated.View
+          entering={FadeInDown.delay(90).springify().damping(18)}
+          style={styles.section}>
+          <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
+            Study AI Provider
+          </Text>
+          <View
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.glassSurface,
+                borderColor: colors.border,
+                borderTopColor: colors.glassBorder,
+              },
+            ]}>
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+                Base URL
+              </Text>
+              <TextInput
+                value={baseUrlInput}
+                onChangeText={setBaseUrlInput}
+                placeholder="https://api.openai.com/v1"
+                placeholderTextColor={colors.textMuted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.glassSurfaceStrong,
+                    borderColor: colors.border,
+                    color: colors.text,
+                  },
+                ]}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+                Model
+              </Text>
+              <TextInput
+                value={modelInput}
+                onChangeText={setModelInput}
+                placeholder="e.g. gpt-4o-mini"
+                placeholderTextColor={colors.textMuted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.glassSurfaceStrong,
+                    borderColor: colors.border,
+                    color: colors.text,
+                  },
+                ]}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+                API Key (stored in Android Keystore)
+              </Text>
+              <TextInput
+                value={apiKeyInput}
+                onChangeText={setApiKeyInput}
+                placeholder="sk-..."
+                placeholderTextColor={colors.textMuted}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.glassSurfaceStrong,
+                    borderColor: colors.border,
+                    color: colors.text,
+                  },
+                ]}
+              />
+            </View>
+
+            <Pressable
+              onPress={handleSaveAiSettings}
+              style={({ pressed }) => [
+                styles.saveAiBtn,
+                { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 },
+              ]}>
+              <Text style={[styles.saveAiBtnText, { color: colors.primaryText }]}>
+                {savedAiNotice ? 'Saved' : 'Save AI Config'}
+              </Text>
+            </Pressable>
+          </View>
+        </Animated.View>
+
+        <Animated.View
+          entering={FadeInDown.delay(140).springify().damping(18)}
+          style={[
+            styles.card,
             {
               backgroundColor: colors.glassSurface,
               borderColor: colors.border,
               borderTopColor: colors.glassBorder,
-              opacity: pressed ? 0.85 : 1,
             },
           ]}>
-          <View style={styles.rowLeft}>
+          <View style={styles.tipHeader}>
             <View style={[styles.iconBadge, { backgroundColor: colors.glassDarkTint }]}>
-              <MaterialIcons name="notifications-active" size={20} color={colors.text} />
+              <MaterialIcons name="battery-alert" size={20} color={colors.text} />
             </View>
-            <View style={styles.rowTextWrap}>
-              <Text style={[styles.rowTitle, { color: colors.text }]}>
-                Daily reminder time
-              </Text>
-              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
-                Used for &quot;Every day&quot; and &quot;Every 2 days&quot;
-              </Text>
-            </View>
-          </View>
-          <View style={[styles.timePill, { backgroundColor: colors.primary }]}>
-            <Text style={[styles.timeValue, { color: colors.primaryText }]}>
-              {formatReminderTimeLabel(settings.reminderTime)}
+            <Text style={[styles.rowTitle, { color: colors.text }]}>
+              Keep reminders on time
             </Text>
           </View>
-        </Pressable>
-      </Animated.View>
-
-      <Animated.View
-        entering={FadeInDown.delay(90).springify().damping(18)}
-        style={[
-          styles.tipCard,
-          {
-            backgroundColor: colors.glassSurface,
-            borderColor: colors.border,
-            borderTopColor: colors.glassBorder,
-          },
-        ]}>
-        <View style={styles.tipHeader}>
-          <View style={[styles.iconBadge, { backgroundColor: colors.glassDarkTint }]}>
-            <MaterialIcons name="battery-alert" size={20} color={colors.text} />
-          </View>
-          <Text style={[styles.tipTitle, { color: colors.text }]}>
-            Keep reminders on time
+          <Text style={[styles.tipBody, { color: colors.textSecondary }]}>
+            Some Android phones (Xiaomi, Tecno, Infinix, Samsung) restrict background apps
+            and may delay reminders. Turn off battery optimization for Semester in your
+            phone&apos;s app settings.
           </Text>
-        </View>
-        <Text style={[styles.tipBody, { color: colors.textSecondary }]}>
-          Some Android phones (Xiaomi, Tecno, Infinix, Samsung) restrict background apps
-          and may delay reminders. Turn off battery optimization for Deadline in your
-          phone&apos;s app settings.
+          <Pressable
+            onPress={() => Linking.openSettings()}
+            style={({ pressed }) => [
+              styles.settingsBtn,
+              {
+                backgroundColor: colors.glassSurfaceStrong,
+                borderColor: colors.border,
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}>
+            <MaterialIcons name="open-in-new" size={16} color={colors.text} />
+            <Text style={[styles.settingsBtnText, { color: colors.text }]}>
+              Open App Settings
+            </Text>
+          </Pressable>
+        </Animated.View>
+
+        <Text style={[styles.footerNote, { color: colors.textSecondary }]}>
+          All data is stored locally on your phone. Uninstalling Semester removes saved
+          data.
         </Text>
-        <Pressable
-          onPress={() => Linking.openSettings()}
-          style={({ pressed }) => [
-            styles.settingsBtn,
-            {
-              backgroundColor: colors.glassSurfaceStrong,
-              borderColor: colors.border,
-              opacity: pressed ? 0.7 : 1,
-            },
-          ]}>
-          <MaterialIcons name="open-in-new" size={16} color={colors.text} />
-          <Text style={[styles.settingsBtnText, { color: colors.text }]}>
-            Open App Settings
-          </Text>
-        </Pressable>
-      </Animated.View>
-
-      <Text style={[styles.footerNote, { color: colors.textSecondary }]}>
-        All deadlines are stored locally on your device. Uninstalling the app removes saved
-        data.
-      </Text>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   container: {
-    flex: 1,
     padding: 16,
-    gap: 20,
+    gap: 18,
   },
   section: {
-    gap: 8,
+    gap: 10,
   },
   sectionLabel: {
     fontSize: 12,
@@ -176,23 +381,59 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   timeValue: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
   },
-  tipCard: {
+  card: {
     padding: 16,
     borderRadius: 18,
     borderWidth: 1,
     gap: 10,
   },
+  chipRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 4,
+  },
+  leadChip: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  leadChipText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  inputGroup: {
+    gap: 5,
+  },
+  inputLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 11,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+  },
+  saveAiBtn: {
+    marginTop: 4,
+    paddingVertical: 12,
+    borderRadius: 11,
+    alignItems: 'center',
+  },
+  saveAiBtnText: {
+    fontSize: 14,
+    fontWeight: '800',
+  },
   tipHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-  },
-  tipTitle: {
-    fontSize: 16,
-    fontWeight: '700',
   },
   tipBody: {
     fontSize: 13,
@@ -217,7 +458,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
     lineHeight: 18,
-    marginTop: 'auto',
-    paddingBottom: 12,
+    paddingBottom: 8,
   },
 });

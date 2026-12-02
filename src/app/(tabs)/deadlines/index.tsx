@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DeadlineCard } from '@/components/DeadlineCard';
 import { GlassBackdrop } from '@/components/GlassBackdrop';
-import { useDeadlines } from '@/context/DeadlinesContext';
+import { useDeadlines } from '@/context/SemesterContext';
 import { useTheme } from '@/hooks/use-theme';
 import type { DeadlineItem } from '@/types/deadline';
 
@@ -33,7 +33,7 @@ interface DeadlineSection {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export default function HomeScreen() {
+export default function DeadlinesScreen() {
   const { items, permissionState, toggleItemStatus } = useDeadlines();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
@@ -146,7 +146,7 @@ export default function HomeScreen() {
               schedules.
             </Text>
             <Pressable
-              onPress={() => router.push('/item')}
+              onPress={() => router.push('/(tabs)/deadlines/item')}
               style={({ pressed }) => [
                 styles.emptyCta,
                 {
@@ -192,7 +192,7 @@ export default function HomeScreen() {
                     {
                       color:
                         counts.overdue > 0
-                          ? 'rgba(255,255,255,0.78)'
+                          ? colors.primaryText
                           : colors.textSecondary,
                     },
                   ]}>
@@ -284,7 +284,12 @@ export default function HomeScreen() {
               item={item}
               index={index}
               isOverdue={section.key === 'overdue'}
-              onPress={() => router.push({ pathname: '/item', params: { id: item.id } })}
+              onPress={() =>
+                router.push({
+                  pathname: '/(tabs)/deadlines/item',
+                  params: { id: item.id },
+                })
+              }
               onToggleDone={() => toggleItemStatus(item.id)}
             />
           )}
@@ -293,9 +298,9 @@ export default function HomeScreen() {
 
       <Animated.View
         entering={ZoomIn.delay(150).springify().damping(14)}
-        style={[styles.fabWrapper, { bottom: 24 + insets.bottom }]}>
+        style={[styles.fabWrapper, { bottom: 20 }]}>
         <AnimatedPressable
-          onPress={() => router.push('/item')}
+          onPress={() => router.push('/(tabs)/deadlines/item')}
           onPressIn={() => {
             fabScale.value = withSpring(0.9, { damping: 14, stiffness: 320 });
           }}

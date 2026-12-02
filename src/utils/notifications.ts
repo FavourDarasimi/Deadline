@@ -5,6 +5,8 @@ import type { DeadlineItem } from '@/types/deadline';
 import { computeReminderDates, formatNotificationDuePhrase } from '@/utils/reminders';
 
 export const DEADLINES_CHANNEL_ID = 'deadlines';
+export const CLASSES_CHANNEL_ID = 'classes';
+export const STUDY_CHANNEL_ID = 'study';
 
 export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined';
 
@@ -18,17 +20,29 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export async function ensureNotificationChannel(): Promise<void> {
+export async function ensureNotificationChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
   try {
     await Notifications.setNotificationChannelAsync(DEADLINES_CHANNEL_ID, {
       name: 'Deadlines',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#2563EB',
+    });
+    await Notifications.setNotificationChannelAsync(CLASSES_CHANNEL_ID, {
+      name: 'Classes',
+      importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 200, 150, 200],
+    });
+    await Notifications.setNotificationChannelAsync(STUDY_CHANNEL_ID, {
+      name: 'Study',
+      importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 200],
     });
   } catch (error) {
-    console.warn('Notification channel setup failed (use a development build for full support):', error);
+    console.warn(
+      'Notification channel setup failed (use a development build for full support):',
+      error
+    );
   }
 }
 
@@ -47,7 +61,7 @@ export async function getNotificationPermissionState(): Promise<NotificationPerm
 export async function requestNotificationPermission(): Promise<NotificationPermissionState> {
   if (Platform.OS === 'web') return 'denied';
   try {
-    await ensureNotificationChannel();
+    await ensureNotificationChannels();
     const existing = await Notifications.getPermissionsAsync();
     if (existing.status === 'granted') return 'granted';
     const requested = await Notifications.requestPermissionsAsync();
@@ -80,7 +94,7 @@ export async function scheduleItemReminders(
   const perm = await getNotificationPermissionState();
   if (perm !== 'granted') return [];
 
-  await ensureNotificationChannel();
+  await ensureNotificationChannels();
 
   const dates = computeReminderDates(item.dueAt, item.frequency, reminderTime);
   const scheduledIds: string[] = [];

@@ -1,5 +1,7 @@
-import { MonochromeTheme } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export function useTheme() {
-  return MonochromeTheme;
+  const scheme = useColorScheme();
+  return Colors[scheme === 'dark' ? 'dark' : 'light'];
 }

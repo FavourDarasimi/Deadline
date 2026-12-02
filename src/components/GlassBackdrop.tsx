@@ -1,17 +1,50 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useTheme } from '@/hooks/use-theme';
+
 /**
- * Monochrome, gradient-free backdrop with soft translucent black & white
- * geometric shapes so glassmorphic cards have visible depth behind them.
+ * Monochrome, gradient-free backdrop with soft translucent geometric shapes
+ * so glassmorphic cards have visible depth behind them in light & dark mode.
  */
 export function GlassBackdrop() {
+  const colors = useTheme();
+
   return (
-    <View style={styles.container} pointerEvents="none">
-      <View style={[styles.orb, styles.orbTopRight]} />
-      <View style={[styles.orb, styles.orbMidLeft]} />
-      <View style={[styles.ring, styles.ringBottomRight]} />
-      <View style={[styles.orb, styles.orbBottomLeft]} />
+    <View
+      style={[styles.container, { backgroundColor: colors.background }]}
+      pointerEvents="none">
+      <View
+        style={[
+          styles.orb,
+          styles.orbTopRight,
+          { backgroundColor: colors.orbPrimary },
+        ]}
+      />
+      <View
+        style={[
+          styles.orb,
+          styles.orbMidLeft,
+          { backgroundColor: colors.orbSecondary },
+        ]}
+      />
+      <View
+        style={[
+          styles.ring,
+          styles.ringBottomRight,
+          {
+            borderColor: colors.orbRingBorder,
+            backgroundColor: colors.orbRingBg,
+          },
+        ]}
+      />
+      <View
+        style={[
+          styles.orb,
+          styles.orbBottomLeft,
+          { backgroundColor: colors.orbTertiary },
+        ]}
+      />
     </View>
   );
 }

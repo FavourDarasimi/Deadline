@@ -1,23 +1,45 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { AppState } from 'react-native';
 
-import type { AppSettings, DeadlineItem, ItemType, ReminderFrequency } from '@/types/deadline';
+import {
+  dbDeleteClassSlot,
+  dbDeleteDeck,
+  dbDeleteItem,
+  dbGetAllCards,
+  dbGetAllClassSlots,
+  dbGetAllDecks,
+  dbGetAllItems,
+  dbGetSettings,
+  dbSaveSettings,
+  dbUpsertClassSlot,
+  dbUpsertDeck,
+  dbUpsertItem,
+} from '@/db/database';
+import type { DeadlineItem, ItemType, ReminderFrequency } from '@/types/deadline';
+import {
+  DEFAULT_SETTINGS,
+  type AppSettings,
+  type ClassSlot,
+  type Deck,
+  type Flashcard,
+} from '@/types/semester';
 import {
   cancelItemReminders,
-  ensureNotificationChannel,
+  ensureNotificationChannels,
   getNotificationPermissionState,
   type NotificationPermissionState,
   requestNotificationPermission,
   scheduleItemReminders,
   syncAllReminders,
 } from '@/utils/notifications';
-import {
-  DEFAULT_SETTINGS,
-  loadItems,
-  loadSettings,
-  saveItems,
-  saveSettings,
-} from '@/utils/storage';
+import { getAiApiKey, setAiApiKey } from '@/utils/secureStore';
 
 export interface NewDeadlineInput {
   title: string;
@@ -27,28 +49,41 @@ export interface NewDeadlineInput {
   frequency: ReminderFrequency;
 }
 
-interface DeadlinesContextValue {
+interface SemesterContextValue {
   items: DeadlineItem[];
+  classSlots: ClassSlot[];
+  decks: Deck[];
+  cards: Flashcard[];
   settings: AppSettings;
+  aiApiKey: string;
   isLoading: boolean;
   permissionState: NotificationPermissionState;
   addItem: (input: NewDeadlineInput) => Promise<DeadlineItem>;
   updateItem: (id: string, patch: Partial<DeadlineItem>) => Promise<void>;
   deleteItem: (id: string) => Promise<void>;
   toggleItemStatus: (id: string) => Promise<void>;
-  updateReminderTime: (reminderTime: string) => Promise<void>;
+  upsertClassSlot: (slot: ClassSlot) => Promise<void>;
+  deleteClassSlot: (id: string) => Promise<void>;
+  upsertDeck: (deck: Deck) => Promise<void>;
+  deleteDeck: (id: string) => Promise<void>;
+  updateSettings: (patch: Partial<AppSettings>) => Promise<void>;
+  updateAiApiKey: (apiKey: string) => Promise<void>;
   refreshPermissionState: () => Promise<NotificationPermissionState>;
 }
 
-const DeadlinesContext = createContext<DeadlinesContextValue | null>(null);
+const SemesterContext = createContext<SemesterContextValue | null>(null);
 
 function generateId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
+export function SemesterProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<DeadlineItem[]>([]);
+  const [classSlots, setClassSlots] = useState<ClassSlot[]>([]);
+  const [decks, setDecks] = useState<Deck[]>([]);
+  const [cards, setCards] = useState<Flashcard[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [aiApiKey, setAiApiKeyState] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [permissionState, setPermissionState] =
     useState<NotificationPermissionState>('undetermined');
@@ -69,21 +104,37 @@ export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
 
     async function init() {
       try {
-        await ensureNotificationChannel();
-        const [loadedItems, loadedSettings, perm] = await Promise.all([
-          loadItems(),
-          loadSettings(),
+        await ensureNotificationChannels();
+        const [
+          loadedItems,
+          loadedSlots,
+          loadedDecks,
+          loadedCards,
+          loadedSettings,
+          loadedApiKey,
+          perm,
+        ] = await Promise.all([
+          dbGetAllItems(),
+          dbGetAllClassSlots(),
+          dbGetAllDecks(),
+          dbGetAllCards(),
+          dbGetSettings(),
+          getAiApiKey(),
           getNotificationPermissionState(),
         ]);
 
         if (!mounted) return;
+        setClassSlots(loadedSlots);
+        setDecks(loadedDecks);
+        setCards(loadedCards);
         setSettings(loadedSettings);
+        setAiApiKeyState(loadedApiKey);
         setPermissionState(perm);
 
         const synced = await syncAllReminders(loadedItems, loadedSettings.reminderTime);
         if (!mounted) return;
         setItems(synced);
-        await saveItems(synced);
+        await Promise.all(synced.map((it) => dbUpsertItem(it)));
       } catch (error) {
         console.warn('Initialization warning:', error);
       } finally {
@@ -104,7 +155,7 @@ export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
           settingsRef.current.reminderTime
         );
         setItems(synced);
-        await saveItems(synced);
+        await Promise.all(synced.map((it) => dbUpsertItem(it)));
       }
     });
 
@@ -115,7 +166,6 @@ export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addItem = useCallback(async (input: NewDeadlineInput): Promise<DeadlineItem> => {
-    // Ask for notification permission when the first item is saved (or if still undetermined)
     let currentPerm = await getNotificationPermissionState();
     if (itemsRef.current.length === 0 || currentPerm === 'undetermined') {
       currentPerm = await requestNotificationPermission();
@@ -140,9 +190,8 @@ export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
         : [];
 
     const finalItem: DeadlineItem = { ...baseItem, notificationIds };
-    const nextItems = [...itemsRef.current, finalItem];
-    setItems(nextItems);
-    await saveItems(nextItems);
+    await dbUpsertItem(finalItem);
+    setItems((prev) => [...prev, finalItem]);
     return finalItem;
   }, []);
 
@@ -166,9 +215,8 @@ export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
         : [];
 
     const finalItem: DeadlineItem = { ...updatedBase, notificationIds };
-    const nextItems = itemsRef.current.map((it) => (it.id === id ? finalItem : it));
-    setItems(nextItems);
-    await saveItems(nextItems);
+    await dbUpsertItem(finalItem);
+    setItems((prev) => prev.map((it) => (it.id === id ? finalItem : it)));
   }, []);
 
   const deleteItem = useCallback(async (id: string) => {
@@ -176,9 +224,8 @@ export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
     if (existing) {
       await cancelItemReminders(existing.notificationIds);
     }
-    const nextItems = itemsRef.current.filter((it) => it.id !== id);
-    setItems(nextItems);
-    await saveItems(nextItems);
+    await dbDeleteItem(id);
+    setItems((prev) => prev.filter((it) => it.id !== id));
   }, []);
 
   const toggleItemStatus = useCallback(async (id: string) => {
@@ -200,44 +247,123 @@ export function DeadlinesProvider({ children }: { children: React.ReactNode }) {
         : [];
 
     const finalItem: DeadlineItem = { ...updatedBase, notificationIds };
-    const nextItems = itemsRef.current.map((it) => (it.id === id ? finalItem : it));
-    setItems(nextItems);
-    await saveItems(nextItems);
+    await dbUpsertItem(finalItem);
+    setItems((prev) => prev.map((it) => (it.id === id ? finalItem : it)));
   }, []);
 
-  const updateReminderTime = useCallback(async (reminderTime: string) => {
-    const nextSettings: AppSettings = { reminderTime };
-    setSettings(nextSettings);
-    await saveSettings(nextSettings);
+  const upsertClassSlot = useCallback(async (slot: ClassSlot) => {
+    await dbUpsertClassSlot(slot);
+    setClassSlots((prev) => {
+      const exists = prev.some((s) => s.id === slot.id);
+      return exists ? prev.map((s) => (s.id === slot.id ? slot : s)) : [...prev, slot];
+    });
+  }, []);
 
-    const synced = await syncAllReminders(itemsRef.current, reminderTime);
-    setItems(synced);
-    await saveItems(synced);
+  const deleteClassSlot = useCallback(async (id: string) => {
+    await dbDeleteClassSlot(id);
+    setClassSlots((prev) => prev.filter((s) => s.id !== id));
+  }, []);
+
+  const upsertDeck = useCallback(async (deck: Deck) => {
+    await dbUpsertDeck(deck);
+    setDecks((prev) => {
+      const exists = prev.some((d) => d.id === deck.id);
+      return exists ? prev.map((d) => (d.id === deck.id ? deck : d)) : [deck, ...prev];
+    });
+  }, []);
+
+  const deleteDeck = useCallback(async (id: string) => {
+    await dbDeleteDeck(id);
+    setDecks((prev) => prev.filter((d) => d.id !== id));
+    setCards((prev) => prev.filter((c) => c.deckId !== id));
+  }, []);
+
+  const updateSettings = useCallback(async (patch: Partial<AppSettings>) => {
+    const nextSettings = { ...settingsRef.current, ...patch };
+    setSettings(nextSettings);
+    await dbSaveSettings(patch);
+
+    if (patch.reminderTime && patch.reminderTime !== settingsRef.current.reminderTime) {
+      const synced = await syncAllReminders(itemsRef.current, patch.reminderTime);
+      setItems(synced);
+      await Promise.all(synced.map((it) => dbUpsertItem(it)));
+    }
+  }, []);
+
+  const updateAiApiKey = useCallback(async (apiKey: string) => {
+    const trimmed = apiKey.trim();
+    setAiApiKeyState(trimmed);
+    await setAiApiKey(trimmed);
   }, []);
 
   return (
-    <DeadlinesContext.Provider
+    <SemesterContext.Provider
       value={{
         items,
+        classSlots,
+        decks,
+        cards,
         settings,
+        aiApiKey,
         isLoading,
         permissionState,
         addItem,
         updateItem,
         deleteItem,
         toggleItemStatus,
-        updateReminderTime,
+        upsertClassSlot,
+        deleteClassSlot,
+        upsertDeck,
+        deleteDeck,
+        updateSettings,
+        updateAiApiKey,
         refreshPermissionState,
       }}>
       {children}
-    </DeadlinesContext.Provider>
+    </SemesterContext.Provider>
   );
 }
 
-export function useDeadlines() {
-  const ctx = useContext(DeadlinesContext);
+export function useSemester() {
+  const ctx = useContext(SemesterContext);
   if (!ctx) {
-    throw new Error('useDeadlines must be used within DeadlinesProvider');
+    throw new Error('useSemester must be used within SemesterProvider');
   }
   return ctx;
+}
+
+export function useDeadlines() {
+  const {
+    items,
+    permissionState,
+    addItem,
+    updateItem,
+    deleteItem,
+    toggleItemStatus,
+    refreshPermissionState,
+  } = useSemester();
+  return {
+    items,
+    permissionState,
+    addItem,
+    updateItem,
+    deleteItem,
+    toggleItemStatus,
+    refreshPermissionState,
+  };
+}
+
+export function useTimetable() {
+  const { classSlots, upsertClassSlot, deleteClassSlot } = useSemester();
+  return { classSlots, upsertClassSlot, deleteClassSlot };
+}
+
+export function useStudy() {
+  const { decks, cards, upsertDeck, deleteDeck } = useSemester();
+  return { decks, cards, upsertDeck, deleteDeck };
+}
+
+export function useSettings() {
+  const { settings, aiApiKey, updateSettings, updateAiApiKey } = useSemester();
+  return { settings, aiApiKey, updateSettings, updateAiApiKey };
 }

@@ -22,7 +22,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassBackdrop } from '@/components/GlassBackdrop';
-import { useDeadlines } from '@/context/DeadlinesContext';
+import { useDeadlines } from '@/context/SemesterContext';
 import { useTheme } from '@/hooks/use-theme';
 import {
   FREQUENCY_LABELS,

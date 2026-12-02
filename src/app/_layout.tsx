@@ -1,16 +1,15 @@
-import { MaterialIcons } from '@expo/vector-icons';
-import { DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { useColorScheme } from 'react-native';
 
-import { DeadlinesProvider, useDeadlines } from '@/context/DeadlinesContext';
+import { SemesterProvider, useSemester } from '@/context/SemesterContext';
 import { useTheme } from '@/hooks/use-theme';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
-  const { isLoading } = useDeadlines();
+  const { isLoading } = useSemester();
   const colors = useTheme();
 
   useEffect(() => {
@@ -28,35 +27,7 @@ function RootNavigator() {
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },
       }}>
-      <Stack.Screen
-        name="index"
-        options={{
-          title: 'Deadline',
-          headerRight: () => (
-            <Pressable
-              onPress={() => router.push('/settings')}
-              hitSlop={10}
-              accessibilityLabel="Open settings"
-              style={({ pressed }) => [
-                styles.headerBtn,
-                {
-                  backgroundColor: colors.glassSurfaceStrong,
-                  borderColor: colors.border,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}>
-              <MaterialIcons name="settings" size={20} color={colors.text} />
-            </Pressable>
-          ),
-        }}
-      />
-      <Stack.Screen
-        name="item"
-        options={{
-          title: 'New Deadline',
-          animation: 'slide_from_bottom',
-        }}
-      />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
         name="settings"
         options={{
@@ -70,22 +41,13 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const colorScheme = useColorScheme();
+
   return (
-    <ThemeProvider value={DefaultTheme}>
-      <DeadlinesProvider>
+    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <SemesterProvider>
         <RootNavigator />
-      </DeadlinesProvider>
+      </SemesterProvider>
     </ThemeProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  headerBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
