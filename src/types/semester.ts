@@ -43,6 +43,7 @@ export interface AppSettings {
   studyReminderTime: string; // "19:00"
   aiBaseUrl: string;
   aiModel: string;
+  aiNoticeDismissed: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -51,4 +52,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   studyReminderTime: '19:00',
   aiBaseUrl: '',
   aiModel: '',
+  aiNoticeDismissed: false,
 };

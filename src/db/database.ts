@@ -360,6 +360,7 @@ export async function dbGetSettings(): Promise<AppSettings> {
       map.get('studyReminderTime') ?? DEFAULT_SETTINGS.studyReminderTime,
     aiBaseUrl: map.get('aiBaseUrl') ?? DEFAULT_SETTINGS.aiBaseUrl,
     aiModel: map.get('aiModel') ?? DEFAULT_SETTINGS.aiModel,
+    aiNoticeDismissed: map.get('aiNoticeDismissed') === 'true',
   };
 }
 

@@ -14,13 +14,16 @@ import {
 } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { z } from 'zod';
 
 import { GlassBackdrop } from '@/components/GlassBackdrop';
 import { useSettings } from '@/context/SemesterContext';
 import { useTheme } from '@/hooks/use-theme';
+import { chatJson } from '@/services/ai';
 import { formatReminderTimeLabel, parseReminderTime } from '@/utils/reminders';
 
 const LEAD_OPTIONS = [10, 15, 30, 45, 60];
+const TestConnectionSchema = z.object({ ok: z.boolean() });
 
 export default function SettingsScreen() {
   const { settings, aiApiKey, updateSettings, updateAiApiKey } = useSettings();
@@ -31,6 +34,10 @@ export default function SettingsScreen() {
   const [modelInput, setModelInput] = useState(settings.aiModel);
   const [apiKeyInput, setApiKeyInput] = useState(aiApiKey);
   const [savedAiNotice, setSavedAiNotice] = useState(false);
+  const [isTesting, setIsTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(
+    null
+  );
 
   const openTimePicker = (field: 'reminderTime' | 'studyReminderTime') => {
     if (Platform.OS !== 'android') return;
@@ -58,6 +65,32 @@ export default function SettingsScreen() {
     await updateAiApiKey(apiKeyInput);
     setSavedAiNotice(true);
     setTimeout(() => setSavedAiNotice(false), 2000);
+  };
+
+  const handleTestConnection = async () => {
+    setTestResult(null);
+    setIsTesting(true);
+    try {
+      await updateSettings({
+        aiBaseUrl: baseUrlInput.trim(),
+        aiModel: modelInput.trim(),
+      });
+      await updateAiApiKey(apiKeyInput);
+
+      const res = await chatJson({
+        system: 'Reply with JSON only.',
+        user: 'Return {"ok":true}',
+        schema: TestConnectionSchema,
+      });
+
+      if (res.ok) {
+        setTestResult({ ok: true, text: 'Connection successful.' });
+      } else {
+        setTestResult({ ok: false, text: res.message });
+      }
+    } finally {
+      setIsTesting(false);
+    }
   };
 
   return (
@@ -186,9 +219,32 @@ export default function SettingsScreen() {
         <Animated.View
           entering={FadeInDown.delay(90).springify().damping(18)}
           style={styles.section}>
-          <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-            Study AI Provider
-          </Text>
+          <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>AI</Text>
+
+          {!settings.aiNoticeDismissed && (
+            <View
+              style={[
+                styles.noticeCard,
+                {
+                  backgroundColor: colors.glassSurfaceStrong,
+                  borderColor: colors.borderStrong,
+                },
+              ]}>
+              <MaterialIcons name="info-outline" size={18} color={colors.text} />
+              <Text style={[styles.noticeText, { color: colors.text }]}>
+                When using AI features, pasted text is sent directly to your configured AI
+                provider.
+              </Text>
+              <Pressable
+                onPress={() => updateSettings({ aiNoticeDismissed: true })}
+                style={[styles.noticeBtn, { backgroundColor: colors.primary }]}>
+                <Text style={[styles.noticeBtnText, { color: colors.primaryText }]}>
+                  Got it
+                </Text>
+              </Pressable>
+            </View>
+          )}
+
           <View
             style={[
               styles.card,
@@ -205,7 +261,7 @@ export default function SettingsScreen() {
               <TextInput
                 value={baseUrlInput}
                 onChangeText={setBaseUrlInput}
-                placeholder="https://api.openai.com/v1"
+                placeholder="https://api.groq.com/openai/v1"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -227,7 +283,7 @@ export default function SettingsScreen() {
               <TextInput
                 value={modelInput}
                 onChangeText={setModelInput}
-                placeholder="e.g. gpt-4o-mini"
+                placeholder="e.g. llama-3.3-70b-versatile"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -249,7 +305,7 @@ export default function SettingsScreen() {
               <TextInput
                 value={apiKeyInput}
                 onChangeText={setApiKeyInput}
-                placeholder="sk-..."
+                placeholder="gsk_... or sk-..."
                 placeholderTextColor={colors.textMuted}
                 secureTextEntry
                 autoCapitalize="none"
@@ -265,16 +321,54 @@ export default function SettingsScreen() {
               />
             </View>
 
-            <Pressable
-              onPress={handleSaveAiSettings}
-              style={({ pressed }) => [
-                styles.saveAiBtn,
-                { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 },
-              ]}>
-              <Text style={[styles.saveAiBtnText, { color: colors.primaryText }]}>
-                {savedAiNotice ? 'Saved' : 'Save AI Config'}
-              </Text>
-            </Pressable>
+            <View style={styles.aiActionsRow}>
+              <Pressable
+                onPress={handleSaveAiSettings}
+                style={({ pressed }) => [
+                  styles.saveAiBtn,
+                  { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 },
+                ]}>
+                <Text style={[styles.saveAiBtnText, { color: colors.primaryText }]}>
+                  {savedAiNotice ? 'Saved' : 'Save'}
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={handleTestConnection}
+                disabled={isTesting}
+                style={({ pressed }) => [
+                  styles.testAiBtn,
+                  {
+                    backgroundColor: colors.glassSurfaceStrong,
+                    borderColor: colors.borderStrong,
+                    opacity: isTesting || pressed ? 0.7 : 1,
+                  },
+                ]}>
+                <Text style={[styles.testAiBtnText, { color: colors.text }]}>
+                  {isTesting ? 'Testing...' : 'Test connection'}
+                </Text>
+              </Pressable>
+            </View>
+
+            {testResult && (
+              <View
+                style={[
+                  styles.testResultBox,
+                  {
+                    backgroundColor: colors.glassDarkTint,
+                    borderColor: testResult.ok ? colors.border : colors.borderStrong,
+                  },
+                ]}>
+                <MaterialIcons
+                  name={testResult.ok ? 'check-circle' : 'error-outline'}
+                  size={16}
+                  color={colors.text}
+                />
+                <Text style={[styles.testResultText, { color: colors.text }]}>
+                  {testResult.text}
+                </Text>
+              </View>
+            )}
           </View>
         </Animated.View>
 
@@ -420,8 +514,35 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 14,
   },
-  saveAiBtn: {
+  noticeCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  noticeText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  noticeBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  noticeBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  aiActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
     marginTop: 4,
+  },
+  saveAiBtn: {
+    flex: 1,
     paddingVertical: 12,
     borderRadius: 11,
     alignItems: 'center',
@@ -429,6 +550,30 @@ const styles = StyleSheet.create({
   saveAiBtnText: {
     fontSize: 14,
     fontWeight: '800',
+  },
+  testAiBtn: {
+    flex: 1.3,
+    paddingVertical: 12,
+    borderRadius: 11,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  testAiBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  testResultBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  testResultText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
   },
   tipHeader: {
     flexDirection: 'row',
