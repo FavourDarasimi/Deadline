@@ -17,13 +17,27 @@ export type AiResult<T> =
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
-  content: string;
+  content: string | ChatContentPart[];
+}
+
+type ChatContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } };
+
+function createUserContent(user: string, images: string[]): string | ChatContentPart[] {
+  if (images.length === 0) return user;
+  return [
+    { type: 'text', text: user },
+    ...images.map((url) => ({ type: 'image_url' as const, image_url: { url } })),
+  ];
 }
 
 interface ChatJsonParams<T> {
   system: string;
   user: string;
   schema: ZodType<T>;
+  images?: string[];
+  useVision?: boolean;
 }
 
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -125,24 +139,29 @@ export async function chatJson<T>({
   system,
   user,
   schema,
+  images = [],
+  useVision = false,
 }: ChatJsonParams<T>): Promise<AiResult<T>> {
   const [settings, apiKey] = await Promise.all([dbGetSettings(), getAiApiKey()]);
 
   const baseUrl = settings.aiBaseUrl.trim().replace(/\/+$/, '');
-  const model = settings.aiModel.trim();
+  const visionRequest = useVision || images.length > 0;
+  const model = (visionRequest ? settings.aiVisionModel : settings.aiModel).trim();
 
   if (!baseUrl || !model || !apiKey) {
     return {
       ok: false,
       code: 'MISSING_CONFIG',
-      message: 'Configure AI Base URL, Model, and API key in Settings first.',
+      message: visionRequest && !model
+        ? 'Add a vision model in Settings > AI to read timetable images.'
+        : 'Configure AI Base URL, Model, and API key in Settings first.',
     };
   }
 
   const endpoint = `${baseUrl}/chat/completions`;
   const messages: ChatMessage[] = [
     { role: 'system', content: system },
-    { role: 'user', content: user },
+    { role: 'user', content: createUserContent(user, images) },
   ];
 
   const first = await performCompletion(endpoint, apiKey, model, messages);
@@ -161,7 +180,10 @@ export async function chatJson<T>({
     { role: 'assistant', content: first.content },
     {
       role: 'user',
-      content: 'Your last reply was not valid JSON. Reply with JSON only.',
+      content: createUserContent(
+        `${user}\n\nYour last reply was not valid JSON matching the requested schema. Reply with JSON only.`,
+        images
+      ),
     },
   ];
 

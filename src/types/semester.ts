@@ -2,7 +2,7 @@ export interface ClassSlot {
   id: string;
   courseCode: string;
   courseName: string;
-  day: number; // 0 = Sunday .. 6 = Saturday (or 1 = Monday .. 7 = Sunday)
+  day: number; // Monday = 1 .. Sunday = 7
   startTime: string; // "HH:mm"
   endTime: string; // "HH:mm"
   venue: string;
@@ -43,6 +43,7 @@ export interface AppSettings {
   studyReminderTime: string; // "19:00"
   aiBaseUrl: string;
   aiModel: string;
+  aiVisionModel: string;
   aiNoticeDismissed: boolean;
 }
 
@@ -52,5 +53,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   studyReminderTime: '19:00',
   aiBaseUrl: '',
   aiModel: '',
+  aiVisionModel: '',
   aiNoticeDismissed: false,
 };

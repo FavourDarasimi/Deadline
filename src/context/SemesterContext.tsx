@@ -17,6 +17,7 @@ import {
   dbGetAllDecks,
   dbGetAllItems,
   dbGetSettings,
+  dbSaveClassSlots,
   dbSaveSettings,
   dbUpsertClassSlot,
   dbUpsertDeck,
@@ -63,6 +64,7 @@ interface SemesterContextValue {
   deleteItem: (id: string) => Promise<void>;
   toggleItemStatus: (id: string) => Promise<void>;
   upsertClassSlot: (slot: ClassSlot) => Promise<void>;
+  saveClassSlots: (slots: ClassSlot[], replaceExisting: boolean) => Promise<void>;
   deleteClassSlot: (id: string) => Promise<void>;
   upsertDeck: (deck: Deck) => Promise<void>;
   deleteDeck: (id: string) => Promise<void>;
@@ -259,6 +261,19 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const saveClassSlots = useCallback(
+    async (slots: ClassSlot[], replaceExisting: boolean) => {
+      await dbSaveClassSlots(slots, replaceExisting);
+      setClassSlots((prev) => {
+        if (replaceExisting) return slots;
+        const byId = new Map(prev.map((slot) => [slot.id, slot]));
+        for (const slot of slots) byId.set(slot.id, slot);
+        return [...byId.values()];
+      });
+    },
+    []
+  );
+
   const deleteClassSlot = useCallback(async (id: string) => {
     await dbDeleteClassSlot(id);
     setClassSlots((prev) => prev.filter((s) => s.id !== id));
@@ -312,6 +327,7 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
         deleteItem,
         toggleItemStatus,
         upsertClassSlot,
+        saveClassSlots,
         deleteClassSlot,
         upsertDeck,
         deleteDeck,
@@ -354,8 +370,8 @@ export function useDeadlines() {
 }
 
 export function useTimetable() {
-  const { classSlots, upsertClassSlot, deleteClassSlot } = useSemester();
-  return { classSlots, upsertClassSlot, deleteClassSlot };
+  const { classSlots, upsertClassSlot, saveClassSlots, deleteClassSlot } = useSemester();
+  return { classSlots, upsertClassSlot, saveClassSlots, deleteClassSlot };
 }
 
 export function useStudy() {

@@ -35,15 +35,25 @@ Once the app is running:
 5. Save the deadline. It will appear in the list, grouped into Overdue, Upcoming, or Done.
 6. Tap any deadline to edit it, or tap the checkbox to mark it as complete.
 
+To add a weekly timetable, open the **Timetable** tab and tap **Paste timetable**.
+Paste schedule text or choose up to three timetable images, review and edit the extracted
+classes, then add them to the existing timetable or replace it. Image extraction requires
+a vision model configured in **Settings > AI**. You can also add or edit classes manually.
+
 ## Features
 
 - Offline-first storage: all deadlines and settings are saved locally on the device.
 - Categorized deadlines: separate items into assignments, presentations, exams, and other tasks.
 - Custom reminder schedules: choose daily, every two days, or day-before reminders for each item.
+- Paste-to-Timetable: extract weekly classes from pasted text or timetable photos, then review and edit before saving.
+- Weekly timetable: browse classes by day, spot overlapping class times, and edit classes manually.
 - Configurable reminder time: set your preferred daily reminder time in settings.
 - Automatic grouping: deadlines are sorted into Overdue, Upcoming, and Done sections.
 - Quick status toggles: mark items complete with a single tap and context-aware labels.
 - Dark and light mode: the app adapts to the system color scheme automatically.
+
+When using AI features, the text and images you submit are sent to the AI provider configured
+in Settings. Other app data is stored locally on the device.
 
 ## Technologies Used
 

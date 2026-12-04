@@ -36,6 +36,21 @@ function RootNavigator() {
           animation: 'slide_from_bottom',
         }}
       />
+      <Stack.Screen
+        name="timetable-import"
+        options={{
+          title: 'Paste timetable',
+          animation: 'slide_from_right',
+        }}
+      />
+      <Stack.Screen
+        name="class-edit"
+        options={{
+          title: 'Add class',
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+        }}
+      />
     </Stack>
   );
 }

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
+import { Platform } from 'react-native';
 
 import type { DeadlineItem } from '@/types/deadline';
 import {
@@ -226,7 +227,35 @@ export async function dbGetAllClassSlots(): Promise<ClassSlot[]> {
 
 export async function dbUpsertClassSlot(slot: ClassSlot): Promise<void> {
   const db = await getDatabase();
-  await db.runAsync(
+  await upsertClassSlotWithDatabase(db, slot);
+}
+
+export async function dbSaveClassSlots(
+  slots: ClassSlot[],
+  replaceExisting: boolean
+): Promise<void> {
+  const db = await getDatabase();
+  const save = async (database: Pick<SQLiteDatabase, 'runAsync'>) => {
+    if (replaceExisting) {
+      await database.runAsync('DELETE FROM class_slots');
+    }
+    for (const slot of slots) {
+      await upsertClassSlotWithDatabase(database, slot);
+    }
+  };
+
+  if (Platform.OS === 'web') {
+    await db.withTransactionAsync(() => save(db));
+  } else {
+    await db.withExclusiveTransactionAsync((transaction) => save(transaction));
+  }
+}
+
+async function upsertClassSlotWithDatabase(
+  database: Pick<SQLiteDatabase, 'runAsync'>,
+  slot: ClassSlot
+): Promise<void> {
+  await database.runAsync(
     `INSERT OR REPLACE INTO class_slots
       (id, courseCode, courseName, day, startTime, endTime, venue, cancelledDates, notificationIds)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -360,6 +389,7 @@ export async function dbGetSettings(): Promise<AppSettings> {
       map.get('studyReminderTime') ?? DEFAULT_SETTINGS.studyReminderTime,
     aiBaseUrl: map.get('aiBaseUrl') ?? DEFAULT_SETTINGS.aiBaseUrl,
     aiModel: map.get('aiModel') ?? DEFAULT_SETTINGS.aiModel,
+    aiVisionModel: map.get('aiVisionModel') ?? DEFAULT_SETTINGS.aiVisionModel,
     aiNoticeDismissed: map.get('aiNoticeDismissed') === 'true',
   };
 }

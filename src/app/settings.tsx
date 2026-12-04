@@ -32,6 +32,7 @@ export default function SettingsScreen() {
 
   const [baseUrlInput, setBaseUrlInput] = useState(settings.aiBaseUrl);
   const [modelInput, setModelInput] = useState(settings.aiModel);
+  const [visionModelInput, setVisionModelInput] = useState(settings.aiVisionModel);
   const [apiKeyInput, setApiKeyInput] = useState(aiApiKey);
   const [savedAiNotice, setSavedAiNotice] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
@@ -61,6 +62,7 @@ export default function SettingsScreen() {
     await updateSettings({
       aiBaseUrl: baseUrlInput.trim(),
       aiModel: modelInput.trim(),
+      aiVisionModel: visionModelInput.trim(),
     });
     await updateAiApiKey(apiKeyInput);
     setSavedAiNotice(true);
@@ -74,20 +76,35 @@ export default function SettingsScreen() {
       await updateSettings({
         aiBaseUrl: baseUrlInput.trim(),
         aiModel: modelInput.trim(),
+        aiVisionModel: visionModelInput.trim(),
       });
       await updateAiApiKey(apiKeyInput);
 
-      const res = await chatJson({
-        system: 'Reply with JSON only.',
-        user: 'Return {"ok":true}',
-        schema: TestConnectionSchema,
+      const [textResult, visionResult] = await Promise.all([
+        chatJson({
+          system: 'Reply with JSON only.',
+          user: 'Return {"ok":true}',
+          schema: TestConnectionSchema,
+        }),
+        chatJson({
+          system: 'Reply with JSON only.',
+          user: 'Return {"ok":true}',
+          schema: TestConnectionSchema,
+          useVision: true,
+        }),
+      ]);
+      const textMessage = textResult.ok ? 'Text model: connected.' : `Text model: ${textResult.message}`;
+      const visionMessage = visionResult.ok
+        ? 'Vision model: connected.'
+        : `Vision model: ${visionResult.message}`;
+      setTestResult({
+        ok: textResult.ok && visionResult.ok,
+        text: `${textMessage}\n${visionMessage}`,
       });
-
-      if (res.ok) {
-        setTestResult({ ok: true, text: 'Connection successful.' });
-      } else {
-        setTestResult({ ok: false, text: res.message });
-      }
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Could not test the AI connection.';
+      setTestResult({ ok: false, text: message });
     } finally {
       setIsTesting(false);
     }
@@ -232,8 +249,8 @@ export default function SettingsScreen() {
               ]}>
               <MaterialIcons name="info-outline" size={18} color={colors.text} />
               <Text style={[styles.noticeText, { color: colors.text }]}>
-                When using AI features, pasted text is sent directly to your configured AI
-                provider.
+                When using AI features, pasted text and images are sent to your configured
+                AI provider.
               </Text>
               <Pressable
                 onPress={() => updateSettings({ aiNoticeDismissed: true })}
@@ -284,6 +301,28 @@ export default function SettingsScreen() {
                 value={modelInput}
                 onChangeText={setModelInput}
                 placeholder="e.g. llama-3.3-70b-versatile"
+                placeholderTextColor={colors.textMuted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.glassSurfaceStrong,
+                    borderColor: colors.border,
+                    color: colors.text,
+                  },
+                ]}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+                Vision model
+              </Text>
+              <TextInput
+                value={visionModelInput}
+                onChangeText={setVisionModelInput}
+                placeholder="e.g. llama-3.2-11b-vision-preview"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}

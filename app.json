@@ -35,6 +35,14 @@
         }
       ],
       "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Semester uses your photos to read a timetable screenshot.",
+          "cameraPermission": "Semester uses your camera to read a timetable photo.",
+          "microphonePermission": false
+        }
+      ],
       "expo-notifications",
       "expo-sqlite",
       "expo-secure-store"
