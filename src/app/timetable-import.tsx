@@ -1100,10 +1100,10 @@ function ErrorNotice({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { padding: 16, gap: 12 },
-  intro: { gap: 5, marginBottom: 4 },
+  content: { paddingHorizontal: 18, paddingTop: 16, gap: 13 },
+  intro: { gap: 7, marginBottom: 5 },
   previewHeading: { gap: 5 },
-  heading: { fontSize: 22, fontWeight: '800' },
+  heading: { fontSize: 25, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, lineHeight: 19 },
   inputHeading: {
     flexDirection: 'row',
@@ -1112,7 +1112,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.7,
@@ -1120,7 +1120,7 @@ const styles = StyleSheet.create({
   smallAction: {
     minHeight: 42,
     paddingHorizontal: 11,
-    borderRadius: 11,
+    borderRadius: 13,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1129,7 +1129,7 @@ const styles = StyleSheet.create({
   smallActionText: { fontSize: 12, fontWeight: '700' },
   textArea: {
     minHeight: 180,
-    borderRadius: 14,
+    borderRadius: 17,
     borderWidth: 1,
     padding: 13,
     fontSize: 14,
@@ -1141,7 +1141,7 @@ const styles = StyleSheet.create({
     minHeight: 72,
     paddingHorizontal: 6,
     paddingVertical: 9,
-    borderRadius: 13,
+    borderRadius: 16,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1200,7 +1200,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   manualLinkText: { fontSize: 13, fontWeight: '700' },
-  sourceCard: { borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
+  sourceCard: { borderWidth: 1, borderRadius: 18, overflow: 'hidden' },
   sourceHeader: {
     minHeight: 46,
     paddingHorizontal: 12,
@@ -1227,7 +1227,7 @@ const styles = StyleSheet.create({
   },
   draftCard: {
     padding: 13,
-    borderRadius: 15,
+    borderRadius: 20,
     borderWidth: 1.5,
     gap: 10,
   },
@@ -1244,7 +1244,7 @@ const styles = StyleSheet.create({
   fieldInput: {
     minHeight: 42,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 13,
     paddingHorizontal: 10,
     paddingVertical: 8,
     fontSize: 14,
@@ -1266,7 +1266,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 42,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 13,
     paddingHorizontal: 9,
     fontSize: 14,
   },
@@ -1284,7 +1284,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 11,
     borderWidth: 1.5,
-    borderRadius: 12,
+    borderRadius: 15,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
@@ -1295,7 +1295,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 11,
-    borderRadius: 12,
+    borderRadius: 15,
     borderWidth: 1,
   },
   errorText: { flex: 1, fontSize: 12, lineHeight: 17 },

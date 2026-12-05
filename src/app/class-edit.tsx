@@ -360,15 +360,15 @@ function TimeInput({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { padding: 16, gap: 14 },
-  heading: { fontSize: 22, fontWeight: '800' },
+  content: { paddingHorizontal: 18, paddingTop: 16, gap: 13 },
+  heading: { fontSize: 25, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, lineHeight: 19, marginTop: -8 },
   field: { flex: 1, gap: 5 },
   label: { fontSize: 12, fontWeight: '700' },
   input: {
     minHeight: 46,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 15,
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     minHeight: 44,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   saveButton: {
     minHeight: 52,
     marginTop: 6,
-    borderRadius: 14,
+    borderRadius: 17,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   deleteButton: {
     minHeight: 48,
     borderWidth: 1,
-    borderRadius: 13,
+    borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

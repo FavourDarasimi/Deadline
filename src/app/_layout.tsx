@@ -1,7 +1,7 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 import { SemesterProvider, useSemester } from '@/context/SemesterContext';
 import { useTheme } from '@/hooks/use-theme';
@@ -21,9 +21,9 @@ function RootNavigator() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
+        headerStyle: { backgroundColor: '#FFFFFF' },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '800', fontSize: 20 },
+        headerTitleStyle: { fontWeight: '700', fontSize: 19 },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },
       }}>
@@ -56,11 +56,10 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={DefaultTheme}>
       <SemesterProvider>
+        <StatusBar style="dark" />
         <RootNavigator />
       </SemesterProvider>
     </ThemeProvider>

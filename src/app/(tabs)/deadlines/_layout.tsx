@@ -9,9 +9,9 @@ export default function DeadlinesLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
+        headerStyle: { backgroundColor: '#FFFFFF' },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '800', fontSize: 20 },
+        headerTitleStyle: { fontWeight: '700', fontSize: 19 },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },
       }}>

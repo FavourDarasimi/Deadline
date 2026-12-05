@@ -15,9 +15,6 @@ import {
 } from 'react-native';
 import Animated, {
   FadeInDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -49,18 +46,11 @@ const FREQUENCY_HINTS: Record<ReminderFrequency, string> = {
   dayBefore: 'Single reminder 24 hours before due time',
 };
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { items, addItem, updateItem, deleteItem } = useDeadlines();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
-  const saveScale = useSharedValue(1);
-
-  const saveAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: saveScale.value }],
-  }));
 
   const existingItem = useMemo(
     () => (id ? items.find((item) => item.id === id) : undefined),
@@ -192,7 +182,7 @@ export default function ItemScreen() {
         ]}
         keyboardShouldPersistTaps="handled">
         <Animated.View
-          entering={FadeInDown.delay(30).springify().damping(18)}
+          entering={FadeInDown.delay(20).duration(180)}
           style={[
             styles.surfaceCard,
             {
@@ -245,7 +235,7 @@ export default function ItemScreen() {
         </Animated.View>
 
         <Animated.View
-          entering={FadeInDown.delay(80).springify().damping(18)}
+          entering={FadeInDown.delay(50).duration(180)}
           style={[
             styles.surfaceCard,
             {
@@ -290,7 +280,7 @@ export default function ItemScreen() {
         </Animated.View>
 
         <Animated.View
-          entering={FadeInDown.delay(130).springify().damping(18)}
+          entering={FadeInDown.delay(80).duration(180)}
           style={[
             styles.surfaceCard,
             {
@@ -354,7 +344,7 @@ export default function ItemScreen() {
         </Animated.View>
 
         <Animated.View
-          entering={FadeInDown.delay(180).springify().damping(18)}
+          entering={FadeInDown.delay(110).duration(180)}
           style={[
             styles.surfaceCard,
             {
@@ -403,7 +393,7 @@ export default function ItemScreen() {
 
         {isEditing && (
           <Animated.View
-            entering={FadeInDown.delay(220).springify().damping(18)}
+            entering={FadeInDown.delay(140).duration(180)}
             style={[
               styles.surfaceCard,
               {
@@ -439,28 +429,21 @@ export default function ItemScreen() {
           </Animated.View>
         )}
 
-        <AnimatedPressable
+        <Pressable
           onPress={handleSave}
-          onPressIn={() => {
-            saveScale.value = withSpring(0.97, { damping: 16, stiffness: 320 });
-          }}
-          onPressOut={() => {
-            saveScale.value = withSpring(1, { damping: 16, stiffness: 320 });
-          }}
           disabled={isSaving}
-          style={[
+          style={({ pressed }) => [
             styles.saveBtn,
-            saveAnimatedStyle,
             {
               backgroundColor: colors.primary,
-              opacity: isSaving ? 0.7 : 1,
+              opacity: isSaving ? 0.7 : pressed ? 0.82 : 1,
             },
           ]}>
           <MaterialIcons name="check" size={20} color={colors.primaryText} />
           <Text style={[styles.saveBtnText, { color: colors.primaryText }]}>
             {isSaving ? 'Saving...' : isEditing ? 'Save Changes' : 'Save Deadline'}
           </Text>
-        </AnimatedPressable>
+        </Pressable>
 
         {isEditing && (
           <Pressable
@@ -492,12 +475,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    padding: 16,
-    gap: 14,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    gap: 13,
   },
   surfaceCard: {
     padding: 14,
-    borderRadius: 18,
+    borderRadius: 21,
     borderWidth: 1,
     gap: 12,
   },
@@ -512,7 +496,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
@@ -529,7 +513,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1.5,
     minWidth: '47%',
     flexGrow: 1,
@@ -549,7 +533,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
   },
   timeBtn: {
@@ -559,7 +543,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
   },
   dateBtnText: {
@@ -617,7 +601,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 4,
     paddingVertical: 16,
-    borderRadius: 14,
+    borderRadius: 17,
     elevation: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },

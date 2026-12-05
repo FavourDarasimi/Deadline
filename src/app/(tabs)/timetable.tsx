@@ -50,8 +50,8 @@ export default function TimetableScreen() {
     <View style={styles.root}>
       <GlassBackdrop />
       <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}>
         <View style={styles.headingRow}>
           <View style={styles.headingCopy}>
             <Text style={[styles.eyebrow, { color: colors.textSecondary }]}>
@@ -328,9 +328,10 @@ export default function TimetableScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: 16,
-    gap: 16,
-    paddingBottom: 30,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    gap: 14,
+    paddingBottom: 32,
   },
   headingRow: {
     flexDirection: 'row',
@@ -339,12 +340,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   headingCopy: { gap: 3, flex: 1 },
-  eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
-  heading: { fontSize: 25, fontWeight: '800' },
+  eyebrow: { fontSize: 9, fontWeight: '800', letterSpacing: 1.4 },
+  heading: { fontSize: 29, fontWeight: '800', letterSpacing: -0.8 },
   addButton: {
-    minHeight: 46,
-    paddingHorizontal: 13,
-    borderRadius: 13,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -353,18 +354,23 @@ const styles = StyleSheet.create({
   addButtonText: { fontSize: 13, fontWeight: '800' },
   dayTabs: {
     borderWidth: 1,
-    borderRadius: 15,
-    padding: 5,
+    borderRadius: 19,
+    padding: 6,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.035,
+    shadowRadius: 12,
+    elevation: 1,
   },
   dayTabScroller: {
     flexDirection: 'row',
-    gap: 3,
+    gap: 4,
   },
   dayTab: {
     width: 44,
     flexShrink: 0,
     minHeight: 48,
-    borderRadius: 11,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
@@ -375,7 +381,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 28,
-    borderRadius: 20,
+    borderRadius: 25,
     borderWidth: 1,
     gap: 12,
   },
@@ -391,7 +397,7 @@ const styles = StyleSheet.create({
   primaryAction: {
     width: '100%',
     minHeight: 48,
-    borderRadius: 13,
+    borderRadius: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -402,7 +408,7 @@ const styles = StyleSheet.create({
   secondaryAction: {
     width: '100%',
     minHeight: 46,
-    borderRadius: 13,
+    borderRadius: 15,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -412,7 +418,7 @@ const styles = StyleSheet.create({
   secondaryActionText: { fontSize: 13, fontWeight: '700' },
   dayEmpty: {
     minHeight: 120,
-    borderRadius: 18,
+    borderRadius: 21,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -427,9 +433,14 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: 12,
     padding: 13,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
     borderTopWidth: 1.5,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.035,
+    shadowRadius: 12,
+    elevation: 1,
   },
   slotAccent: { width: 4, borderRadius: 4 },
   slotContent: { flex: 1, gap: 5 },
@@ -460,7 +471,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 12,
+    borderRadius: 15,
     borderWidth: 1,
   },
   importButtonText: { fontSize: 13, fontWeight: '700' },

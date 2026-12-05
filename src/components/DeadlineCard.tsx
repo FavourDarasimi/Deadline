@@ -4,10 +4,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   FadeInDown,
   LinearTransition,
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withSpring,
 } from 'react-native-reanimated';
 
 import { useTheme } from '@/hooks/use-theme';
@@ -34,8 +30,6 @@ const TYPE_ICONS: Record<ItemType, keyof typeof MaterialIcons.glyphMap> = {
   other: 'bookmark',
 };
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 export function DeadlineCard({
   item,
   index,
@@ -46,47 +40,18 @@ export function DeadlineCard({
   const colors = useTheme();
   const isDone = item.status === 'done';
 
-  const cardScale = useSharedValue(1);
-  const checkScale = useSharedValue(1);
-
-  const cardAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: cardScale.value }],
-  }));
-
-  const checkAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: checkScale.value }],
-  }));
-
   const statusText = isDone
     ? getDoneStatusLabel(item.type)
     : formatRelativeDue(item.dueAt);
 
-  const handleToggle = () => {
-    checkScale.value = withSequence(
-      withSpring(1.25, { damping: 10, stiffness: 320 }),
-      withSpring(1, { damping: 12, stiffness: 260 })
-    );
-    onToggleDone();
-  };
-
   return (
     <Animated.View
-      entering={FadeInDown.delay(Math.min(index, 8) * 45)
-        .springify()
-        .damping(18)
-        .stiffness(160)}
-      layout={LinearTransition.springify().damping(18).stiffness(160)}>
-      <AnimatedPressable
+      entering={FadeInDown.delay(Math.min(index, 6) * 24).duration(180)}
+      layout={LinearTransition.duration(160)}>
+      <Pressable
         onPress={onPress}
-        onPressIn={() => {
-          cardScale.value = withSpring(0.975, { damping: 16, stiffness: 300 });
-        }}
-        onPressOut={() => {
-          cardScale.value = withSpring(1, { damping: 16, stiffness: 300 });
-        }}
-        style={[
+        style={({ pressed }) => [
           styles.card,
-          cardAnimatedStyle,
           {
             backgroundColor: isDone
               ? colors.glassSurfaceMuted
@@ -95,23 +60,25 @@ export function DeadlineCard({
                 : colors.glassSurface,
             borderColor: isOverdue ? colors.borderStrong : colors.border,
             borderTopColor: colors.glassBorder,
-            opacity: isDone ? 0.68 : 1,
+            opacity: pressed ? 0.78 : isDone ? 0.68 : 1,
           },
         ]}>
         <Pressable
           onPress={(e) => {
             e.stopPropagation();
-            handleToggle();
+            onToggleDone();
           }}
           hitSlop={12}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: isDone }}
           accessibilityLabel={`Mark ${item.title} as ${isDone ? 'pending' : 'done'}`}
-          style={styles.checkboxHitArea}>
-          <Animated.View
+          style={({ pressed }) => [
+            styles.checkboxHitArea,
+            { opacity: pressed ? 0.72 : 1 },
+          ]}>
+          <View
             style={[
               styles.checkbox,
-              checkAnimatedStyle,
               {
                 borderColor: isDone
                   ? colors.primary
@@ -122,7 +89,7 @@ export function DeadlineCard({
               },
             ]}>
             {isDone && <MaterialIcons name="check" size={16} color={colors.primaryText} />}
-          </Animated.View>
+          </View>
         </Pressable>
 
         <View style={styles.content}>
@@ -210,7 +177,7 @@ export function DeadlineCard({
             )}
           </View>
         </View>
-      </AnimatedPressable>
+      </Pressable>
     </Animated.View>
   );
 }
@@ -219,9 +186,14 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 18,
+    borderRadius: 21,
     borderWidth: 1,
     overflow: 'hidden',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.035,
+    shadowRadius: 12,
+    elevation: 1,
   },
   checkboxHitArea: {
     paddingLeft: 12,

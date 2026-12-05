@@ -12,9 +12,6 @@ import {
 import Animated, {
   FadeIn,
   FadeInDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
   ZoomIn,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,19 +28,11 @@ interface DeadlineSection {
   data: DeadlineItem[];
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 export default function DeadlinesScreen() {
   const { items, permissionState, toggleItemStatus } = useDeadlines();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const fabScale = useSharedValue(1);
-
-  const fabAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: fabScale.value }],
-  }));
-
   useFocusEffect(
     useCallback(() => {
       setNowMs(Date.now());
@@ -95,7 +84,7 @@ export default function DeadlinesScreen() {
 
       {permissionState === 'denied' && (
         <Animated.View
-          entering={FadeInDown.springify()}
+          entering={FadeInDown.duration(180)}
           style={[
             styles.banner,
             {
@@ -166,7 +155,7 @@ export default function DeadlinesScreen() {
           sections={sections}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={
-            <Animated.View entering={FadeInDown.duration(300)} style={styles.statsRow}>
+            <Animated.View entering={FadeInDown.duration(180)} style={styles.statsRow}>
               <View
                 style={[
                   styles.statCard,
@@ -297,27 +286,21 @@ export default function DeadlinesScreen() {
       )}
 
       <Animated.View
-        entering={ZoomIn.delay(150).springify().damping(14)}
+        entering={ZoomIn.delay(100).duration(180)}
         style={[styles.fabWrapper, { bottom: 20 }]}>
-        <AnimatedPressable
+        <Pressable
           onPress={() => router.push('/(tabs)/deadlines/item')}
-          onPressIn={() => {
-            fabScale.value = withSpring(0.9, { damping: 14, stiffness: 320 });
-          }}
-          onPressOut={() => {
-            fabScale.value = withSpring(1, { damping: 14, stiffness: 320 });
-          }}
           accessibilityLabel="Add deadline"
-          style={[
+          style={({ pressed }) => [
             styles.fab,
-            fabAnimatedStyle,
             {
               backgroundColor: colors.primary,
               borderColor: colors.glassBorder,
+              opacity: pressed ? 0.78 : 1,
             },
           ]}>
           <MaterialIcons name="add" size={28} color={colors.primaryText} />
-        </AnimatedPressable>
+        </Pressable>
       </Animated.View>
     </View>
   );
@@ -334,7 +317,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 10,
     padding: 12,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
   },
   bannerText: {
@@ -353,20 +336,25 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
+    gap: 8,
+    marginBottom: 18,
   },
   statCard: {
     flex: 1,
-    paddingVertical: 13,
+    paddingVertical: 15,
     paddingHorizontal: 12,
-    borderRadius: 16,
+    borderRadius: 19,
     borderWidth: 1,
     alignItems: 'center',
     gap: 2,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.035,
+    shadowRadius: 12,
+    elevation: 1,
   },
   statNumber: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '800',
   },
   statLabel: {
@@ -376,15 +364,15 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   listContent: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingHorizontal: 18,
+    paddingTop: 14,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 6,
-    marginBottom: 8,
+    marginTop: 8,
+    marginBottom: 10,
   },
   sectionLeft: {
     flexDirection: 'row',
@@ -397,7 +385,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   sectionTitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.8,
@@ -429,7 +417,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 32,
     paddingHorizontal: 24,
-    borderRadius: 24,
+    borderRadius: 27,
     borderWidth: 1,
     gap: 12,
   },
@@ -443,7 +431,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   emptyTitle: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '800',
   },
   emptySubtitle: {
@@ -458,7 +446,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 20,
     paddingVertical: 13,
-    borderRadius: 14,
+    borderRadius: 17,
   },
   emptyCtaText: {
     fontSize: 15,
@@ -469,9 +457,9 @@ const styles = StyleSheet.create({
     right: 20,
   },
   fab: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
+    width: 58,
+    height: 58,
+    borderRadius: 21,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',

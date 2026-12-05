@@ -1,31 +1,52 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, Tabs } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TabsLayout() {
   const colors = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const tabBarWidth = Math.min(width - 32, 540);
 
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
+        headerStyle: { backgroundColor: '#FFFFFF' },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '800', fontSize: 20 },
+        headerTitleStyle: { fontWeight: '700', fontSize: 19 },
         headerShadowVisible: false,
-        tabBarActiveTintColor: colors.text,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
-          backgroundColor: colors.background,
-          borderTopColor: colors.border,
+          width: tabBarWidth,
+          alignSelf: 'center',
+          marginBottom: insets.bottom > 0 ? 8 : 14,
+          borderRadius: 32,
+          borderWidth: 1,
+          borderTopColor: colors.glassBorder,
           borderTopWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: 'rgba(255,255,255,0.88)',
+          paddingHorizontal: 10,
+          paddingTop: 8,
+          paddingBottom: 8,
+          shadowColor: colors.text,
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.09,
+          shadowRadius: 18,
+          elevation: 7,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: '700',
+          marginTop: 2,
         },
+        tabBarItemStyle: { borderRadius: 22 },
+        tabBarHideOnKeyboard: true,
       }}>
       <Tabs.Screen
         name="index"
@@ -35,7 +56,7 @@ export default function TabsLayout() {
             <MaterialIcons
               name="home"
               size={size}
-              color={focused ? colors.text : colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
           headerRight: () => (
@@ -64,7 +85,7 @@ export default function TabsLayout() {
             <MaterialIcons
               name="calendar-today"
               size={size - 2}
-              color={focused ? colors.text : colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
         }}
@@ -78,7 +99,7 @@ export default function TabsLayout() {
             <MaterialIcons
               name="event-note"
               size={size}
-              color={focused ? colors.text : colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
         }}
@@ -91,7 +112,7 @@ export default function TabsLayout() {
             <MaterialIcons
               name="school"
               size={size}
-              color={focused ? colors.text : colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
         }}

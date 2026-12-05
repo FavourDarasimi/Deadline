@@ -3,10 +3,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 
-/**
- * Monochrome, gradient-free backdrop with soft translucent geometric shapes
- * so glassmorphic cards have visible depth behind them in light & dark mode.
- */
 export function GlassBackdrop() {
   const colors = useTheme();
 
@@ -56,7 +52,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: '#ECECEC',
+    backgroundColor: '#F6F6F4',
     overflow: 'hidden',
   },
   orb: {
@@ -64,37 +60,37 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   orbTopRight: {
-    width: 280,
-    height: 280,
-    top: -70,
-    right: -80,
+    width: 250,
+    height: 250,
+    top: -95,
+    right: -100,
     backgroundColor: 'rgba(0, 0, 0, 0.08)',
   },
   orbMidLeft: {
-    width: 220,
-    height: 220,
-    top: 240,
-    left: -90,
+    width: 200,
+    height: 200,
+    top: 270,
+    left: -120,
     backgroundColor: 'rgba(0, 0, 0, 0.06)',
   },
   ring: {
     position: 'absolute',
     borderRadius: 999,
-    borderWidth: 28,
+    borderWidth: 22,
   },
   ringBottomRight: {
-    width: 260,
-    height: 260,
-    bottom: 60,
-    right: -95,
+    width: 230,
+    height: 230,
+    bottom: 35,
+    right: -115,
     borderColor: 'rgba(255, 255, 255, 0.85)',
     backgroundColor: 'rgba(0, 0, 0, 0.04)',
   },
   orbBottomLeft: {
-    width: 160,
-    height: 160,
-    bottom: -40,
-    left: 40,
+    width: 145,
+    height: 145,
+    bottom: -55,
+    left: 20,
     backgroundColor: 'rgba(0, 0, 0, 0.055)',
   },
 });

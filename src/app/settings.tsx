@@ -418,14 +418,15 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   container: {
-    padding: 16,
-    gap: 18,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    gap: 20,
   },
   section: {
-    gap: 10,
+    gap: 11,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.7,
@@ -434,8 +435,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 14,
-    borderRadius: 18,
+    padding: 15,
+    borderRadius: 20,
     borderWidth: 1,
     gap: 12,
   },
@@ -446,9 +447,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -466,7 +467,7 @@ const styles = StyleSheet.create({
   timePill: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   timeValue: {
     fontSize: 14,
@@ -474,7 +475,7 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: 16,
-    borderRadius: 18,
+    borderRadius: 21,
     borderWidth: 1,
     gap: 10,
   },
@@ -486,7 +487,7 @@ const styles = StyleSheet.create({
   leadChip: {
     flex: 1,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
   },
@@ -507,7 +508,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderRadius: 11,
+    borderRadius: 13,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
@@ -517,7 +518,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 18,
     borderWidth: 1,
   },
   noticeText: {
@@ -542,7 +543,7 @@ const styles = StyleSheet.create({
   saveAiBtn: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 11,
+    borderRadius: 13,
     alignItems: 'center',
   },
   saveAiBtnText: {
@@ -552,7 +553,7 @@ const styles = StyleSheet.create({
   testAiBtn: {
     flex: 1.3,
     paddingVertical: 12,
-    borderRadius: 11,
+    borderRadius: 13,
     borderWidth: 1,
     alignItems: 'center',
   },
@@ -565,7 +566,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: 13,
     borderWidth: 1,
   },
   testResultText: {
