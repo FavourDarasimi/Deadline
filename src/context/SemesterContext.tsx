@@ -40,7 +40,7 @@ import {
   scheduleItemReminders,
   syncAllReminders,
 } from '@/utils/notifications';
-import { getAiApiKey, setAiApiKey } from '@/utils/secureStore';
+import { clearLegacyAiApiKey } from '@/utils/secureStore';
 
 export interface NewDeadlineInput {
   title: string;
@@ -56,7 +56,6 @@ interface SemesterContextValue {
   decks: Deck[];
   cards: Flashcard[];
   settings: AppSettings;
-  aiApiKey: string;
   isLoading: boolean;
   permissionState: NotificationPermissionState;
   addItem: (input: NewDeadlineInput) => Promise<DeadlineItem>;
@@ -69,7 +68,6 @@ interface SemesterContextValue {
   upsertDeck: (deck: Deck) => Promise<void>;
   deleteDeck: (id: string) => Promise<void>;
   updateSettings: (patch: Partial<AppSettings>) => Promise<void>;
-  updateAiApiKey: (apiKey: string) => Promise<void>;
   refreshPermissionState: () => Promise<NotificationPermissionState>;
 }
 
@@ -85,7 +83,6 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
   const [decks, setDecks] = useState<Deck[]>([]);
   const [cards, setCards] = useState<Flashcard[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
-  const [aiApiKey, setAiApiKeyState] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [permissionState, setPermissionState] =
     useState<NotificationPermissionState>('undetermined');
@@ -107,13 +104,13 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
     async function init() {
       try {
         await ensureNotificationChannels();
+        await clearLegacyAiApiKey();
         const [
           loadedItems,
           loadedSlots,
           loadedDecks,
           loadedCards,
           loadedSettings,
-          loadedApiKey,
           perm,
         ] = await Promise.all([
           dbGetAllItems(),
@@ -121,7 +118,6 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
           dbGetAllDecks(),
           dbGetAllCards(),
           dbGetSettings(),
-          getAiApiKey(),
           getNotificationPermissionState(),
         ]);
 
@@ -130,7 +126,6 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
         setDecks(loadedDecks);
         setCards(loadedCards);
         setSettings(loadedSettings);
-        setAiApiKeyState(loadedApiKey);
         setPermissionState(perm);
 
         const synced = await syncAllReminders(loadedItems, loadedSettings.reminderTime);
@@ -305,12 +300,6 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const updateAiApiKey = useCallback(async (apiKey: string) => {
-    const trimmed = apiKey.trim();
-    setAiApiKeyState(trimmed);
-    await setAiApiKey(trimmed);
-  }, []);
-
   return (
     <SemesterContext.Provider
       value={{
@@ -319,7 +308,6 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
         decks,
         cards,
         settings,
-        aiApiKey,
         isLoading,
         permissionState,
         addItem,
@@ -332,7 +320,6 @@ export function SemesterProvider({ children }: { children: React.ReactNode }) {
         upsertDeck,
         deleteDeck,
         updateSettings,
-        updateAiApiKey,
         refreshPermissionState,
       }}>
       {children}
@@ -380,6 +367,6 @@ export function useStudy() {
 }
 
 export function useSettings() {
-  const { settings, aiApiKey, updateSettings, updateAiApiKey } = useSemester();
-  return { settings, aiApiKey, updateSettings, updateAiApiKey };
+  const { settings, updateSettings } = useSemester();
+  return { settings, updateSettings };
 }

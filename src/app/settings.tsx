@@ -26,14 +26,12 @@ const LEAD_OPTIONS = [10, 15, 30, 45, 60];
 const TestConnectionSchema = z.object({ ok: z.boolean() });
 
 export default function SettingsScreen() {
-  const { settings, aiApiKey, updateSettings, updateAiApiKey } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
 
-  const [baseUrlInput, setBaseUrlInput] = useState(settings.aiBaseUrl);
   const [modelInput, setModelInput] = useState(settings.aiModel);
   const [visionModelInput, setVisionModelInput] = useState(settings.aiVisionModel);
-  const [apiKeyInput, setApiKeyInput] = useState(aiApiKey);
   const [savedAiNotice, setSavedAiNotice] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(
@@ -60,11 +58,9 @@ export default function SettingsScreen() {
 
   const handleSaveAiSettings = async () => {
     await updateSettings({
-      aiBaseUrl: baseUrlInput.trim(),
       aiModel: modelInput.trim(),
       aiVisionModel: visionModelInput.trim(),
     });
-    await updateAiApiKey(apiKeyInput);
     setSavedAiNotice(true);
     setTimeout(() => setSavedAiNotice(false), 2000);
   };
@@ -74,12 +70,9 @@ export default function SettingsScreen() {
     setIsTesting(true);
     try {
       await updateSettings({
-        aiBaseUrl: baseUrlInput.trim(),
         aiModel: modelInput.trim(),
         aiVisionModel: visionModelInput.trim(),
       });
-      await updateAiApiKey(apiKeyInput);
-
       const [textResult, visionResult] = await Promise.all([
         chatJson({
           system: 'Reply with JSON only.',
@@ -273,34 +266,12 @@ export default function SettingsScreen() {
             ]}>
             <View style={styles.inputGroup}>
               <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
-                Base URL
-              </Text>
-              <TextInput
-                value={baseUrlInput}
-                onChangeText={setBaseUrlInput}
-                placeholder="https://api.groq.com/openai/v1"
-                placeholderTextColor={colors.textMuted}
-                autoCapitalize="none"
-                autoCorrect={false}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: colors.glassSurfaceStrong,
-                    borderColor: colors.border,
-                    color: colors.text,
-                  },
-                ]}
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
                 Model
               </Text>
               <TextInput
                 value={modelInput}
                 onChangeText={setModelInput}
-                placeholder="e.g. llama-3.3-70b-versatile"
+                placeholder="e.g. gemini-4-hydrogen"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -322,7 +293,7 @@ export default function SettingsScreen() {
               <TextInput
                 value={visionModelInput}
                 onChangeText={setVisionModelInput}
-                placeholder="e.g. llama-3.2-11b-vision-preview"
+                placeholder="e.g. gemini-4-hydrogen"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -337,28 +308,12 @@ export default function SettingsScreen() {
               />
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
-                API Key (stored in Android Keystore)
-              </Text>
-              <TextInput
-                value={apiKeyInput}
-                onChangeText={setApiKeyInput}
-                placeholder="gsk_... or sk-..."
-                placeholderTextColor={colors.textMuted}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: colors.glassSurfaceStrong,
-                    borderColor: colors.border,
-                    color: colors.text,
-                  },
-                ]}
-              />
-            </View>
+            <Text style={[styles.envHint, { color: colors.textSecondary }]}>
+              The Google AI Studio key comes from EXPO_PUBLIC_GEMINI_API_KEY in your
+              local .env.local file. The Gemini API endpoint can be overridden with
+              EXPO_PUBLIC_GEMINI_BASE_URL. Restart Expo after changing these values.
+              Expo bundles them into the app, so use them only in private builds.
+            </Text>
 
             <View style={styles.aiActionsRow}>
               <Pressable
@@ -545,6 +500,10 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 12,
     fontWeight: '700',
+  },
+  envHint: {
+    fontSize: 12,
+    lineHeight: 18,
   },
   input: {
     borderWidth: 1,

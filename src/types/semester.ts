@@ -41,7 +41,6 @@ export interface AppSettings {
   reminderTime: string; // "09:00"
   classLeadMinutes: number; // 30
   studyReminderTime: string; // "19:00"
-  aiBaseUrl: string;
   aiModel: string;
   aiVisionModel: string;
   aiNoticeDismissed: boolean;
@@ -51,7 +50,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reminderTime: '09:00',
   classLeadMinutes: 30,
   studyReminderTime: '19:00',
-  aiBaseUrl: '',
   aiModel: '',
   aiVisionModel: '',
   aiNoticeDismissed: false,

@@ -1,7 +1,6 @@
 import type { ZodType } from 'zod';
 
 import { dbGetSettings } from '@/db/database';
-import { getAiApiKey } from '@/utils/secureStore';
 
 export type AiErrorCode =
   | 'NO_INTERNET'
@@ -142,19 +141,24 @@ export async function chatJson<T>({
   images = [],
   useVision = false,
 }: ChatJsonParams<T>): Promise<AiResult<T>> {
-  const [settings, apiKey] = await Promise.all([dbGetSettings(), getAiApiKey()]);
-
-  const baseUrl = settings.aiBaseUrl.trim().replace(/\/+$/, '');
+  const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY?.trim() ?? '';
+  const baseUrl = (
+    process.env.EXPO_PUBLIC_GEMINI_BASE_URL?.trim() ||
+    'https://generativelanguage.googleapis.com/v1beta/openai/'
+  ).replace(/\/+$/, '');
+  const settings = await dbGetSettings();
   const visionRequest = useVision || images.length > 0;
   const model = (visionRequest ? settings.aiVisionModel : settings.aiModel).trim();
 
-  if (!baseUrl || !model || !apiKey) {
+  if (!model || !apiKey) {
     return {
       ok: false,
       code: 'MISSING_CONFIG',
-      message: visionRequest && !model
-        ? 'Add a vision model in Settings > AI to read timetable images.'
-        : 'Configure AI Base URL, Model, and API key in Settings first.',
+      message: !apiKey
+        ? 'Set EXPO_PUBLIC_GEMINI_API_KEY in .env.local and restart Expo.'
+        : visionRequest
+        ? 'Add a Gemini vision-capable model in Settings > AI to read timetable images.'
+        : 'Add a Gemini model in Settings > AI.',
     };
   }
 

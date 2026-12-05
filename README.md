@@ -10,6 +10,19 @@ Deadline helps people keep track of what is due and when. Users can quickly add 
 
 ## Usage
 
+### Configure Google AI Studio
+
+Copy `.env.example` to `.env.local` and set `EXPO_PUBLIC_GEMINI_API_KEY` to your
+Google AI Studio API key. `EXPO_PUBLIC_GEMINI_BASE_URL` defaults to Google's
+OpenAI-compatible Gemini endpoint and can be overridden if needed. `.env.local` is
+ignored by Git. Restart Expo after changing these values; set them in your build
+environment for private builds.
+
+Expo embeds `EXPO_PUBLIC_` variables in the app bundle, where they can be extracted.
+This setup is for private builds only; do not use it for an app distributed to others.
+Set the text and vision Gemini model IDs in **Settings > AI**. The same
+image-capable model can be used for both.
+
 To run the app in development mode:
 
 ```bash

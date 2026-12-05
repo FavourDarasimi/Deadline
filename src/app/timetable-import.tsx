@@ -126,7 +126,7 @@ function friendlyAiError(code: string, message: string): string {
     case 'INVALID_RESPONSE':
       return 'The timetable could not be read clearly. Try a sharper screenshot or paste the schedule text.';
     case 'INVALID_KEY':
-      return 'The AI provider rejected the API key. Check your AI settings and try again.';
+      return 'Google rejected the API key. Check EXPO_PUBLIC_GEMINI_API_KEY in .env.local.';
     case 'RATE_LIMIT':
       return 'The AI provider is busy. Wait a moment and try again.';
     default:

@@ -387,7 +387,6 @@ export async function dbGetSettings(): Promise<AppSettings> {
       Number.isFinite(lead) && lead >= 0 ? lead : DEFAULT_SETTINGS.classLeadMinutes,
     studyReminderTime:
       map.get('studyReminderTime') ?? DEFAULT_SETTINGS.studyReminderTime,
-    aiBaseUrl: map.get('aiBaseUrl') ?? DEFAULT_SETTINGS.aiBaseUrl,
     aiModel: map.get('aiModel') ?? DEFAULT_SETTINGS.aiModel,
     aiVisionModel: map.get('aiVisionModel') ?? DEFAULT_SETTINGS.aiVisionModel,
     aiNoticeDismissed: map.get('aiNoticeDismissed') === 'true',
